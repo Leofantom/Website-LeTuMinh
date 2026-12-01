@@ -25,6 +25,7 @@ Mỗi dự án chỉ cần **cài package + viết một file cấu hình + nố
 9. [Phát triển chính bộ package này](#9-phát-triển-chính-bộ-package-này)
 10. [Mã lỗi và cách xử lý](#10-mã-lỗi-và-cách-xử-lý)
 11. [Prompt mẫu khi tích hợp vào dự án khác bằng AI agent](#11-prompt-mẫu-khi-tích-hợp-vào-dự-án-khác-bằng-ai-agent)
+12. [Dự án khác công nghệ: chạy CMS thành dịch vụ riêng](#12-dự-án-khác-công-nghệ-chạy-cms-thành-dịch-vụ-riêng)
 
 ---
 
@@ -95,6 +96,8 @@ Sau đó mở trình duyệt:
 ---
 
 ## 3. Tích hợp vào dự án mới
+
+> Mục này dành cho dự án dùng **NestJS + Prisma + PostgreSQL** (backend) và **Vue 3** (trang quản trị). Dự án dùng công nghệ khác (Laravel, Django, Express, Spring, React, MySQL…): xem [mục 12](#12-dự-án-khác-công-nghệ-chạy-cms-thành-dịch-vụ-riêng).
 
 Ở giai đoạn v1, package được dùng **nội bộ** (chưa publish lên npm registry). Dự án mới cài package từ file `.tgz` do repo này đóng gói.
 
@@ -721,3 +724,185 @@ Yêu cầu:
 - Điền càng cụ thể (đường dẫn file guard, tên biến env) thì agent càng ít đoán sai.
 - Yêu cầu số 1 (báo kế hoạch rồi dừng) giúp bạn kiểm tra trước khi agent sửa code.
 - Dự án dùng mã nguồn đóng hoặc giao cho khách hàng: thêm vào prompt "kiểm tra giấy phép TinyMCE theo mục 7 trước khi dùng".
+
+---
+
+## 12. Dự án khác công nghệ: chạy CMS thành dịch vụ riêng
+
+Mục 3 chỉ dùng được khi dự án là **NestJS + Prisma + PostgreSQL** và **Vue 3**. Dự án dùng công nghệ khác (Laravel, Django, Express, Spring, Next.js/React, MySQL…) vẫn dùng được CMS bằng cách **không nhúng vào code dự án** mà chạy CMS như **một dịch vụ độc lập** bên cạnh.
+
+```
+ Dự án (công nghệ bất kỳ)                       Dịch vụ CMS (repo CMS_mini)
+ ┌──────────────────────────────┐               ┌──────────────────────────────────────┐
+ │ Website ─── GET /cms/pages ──────────────────►│ API CMS    (từ apps/playground-api)   │──► Postgres riêng
+ │ Trang admin ── link "Nội dung" ─────────────►│ Admin CMS  (từ apps/playground-admin) │──► S3 / R2 (ảnh)
+ │ Hệ thống đăng nhập ── JWT dùng chung ───────►│ (CMS kiểm tra JWT của dự án)          │
+ └──────────────────────────────┘               └──────────────────────────────────────┘
+```
+
+| | Nhúng vào dự án (mục 3) | Dịch vụ riêng (mục này) |
+|---|---|---|
+| Công nghệ dự án | NestJS + Prisma + Postgres + Vue 3 | **Bất kỳ** |
+| Server | Dùng chung server dự án | Thêm 1 server API + 1 trang admin tĩnh |
+| Database | 4 bảng nằm trong DB dự án | 1 database Postgres riêng (nhỏ) |
+| Đăng nhập | Adapter đọc thẳng auth của dự án | CMS kiểm tra JWT do dự án cấp |
+| Người biên tập | Màn hình CMS nằm trong admin dự án | Màn hình CMS ở địa chỉ riêng (VD `cms.example.com`), admin dự án đặt link sang |
+
+> Trạng thái: hướng dẫn này dựa trên 2 app playground đã chạy thật, nhưng **chưa có dự án nào triển khai theo kiểu dịch vụ riêng**. Gặp chỗ không khớp, hãy ghi lại để cập nhật mục này.
+
+### 12.1 Chuẩn bị dịch vụ CMS
+
+Dùng chính repo `CMS_mini` (hoặc fork) làm dịch vụ. Hai app playground là nền, cần thay các phần **chỉ để demo**:
+
+| File | Đang là (demo) | Thay bằng |
+|---|---|---|
+| `apps/playground-api/src/app.module.ts` → `auth` | `HeaderAuthAdapter` (tin header `x-demo-actor`, **không an toàn**) | Adapter kiểm tra JWT của dự án (12.2) |
+| `app.module.ts` → `storage` | `MemoryStorageAdapter` (mất ảnh khi tắt server) | `S3StorageAdapter` (mục 3.2, 5.2) |
+| `app.module.ts` → `registry`, `iconKeys`, `scopeResolver` | Loại khối mẫu trong `cms.config.ts` | Loại khối của dự án (mục 4.1) |
+| `apps/playground-api/src/configure-app.ts` → `enableCors({ origin: true })` | Cho mọi domain gọi API | Chỉ domain website + admin: `enableCors({ origin: ['https://example.com', 'https://cms.example.com'], credentials: true })` |
+| `apps/playground-api/src/playground-media.controller.ts` | Giả lập upload cho storage bộ nhớ | Bỏ khỏi `controllers` khi đã dùng S3 |
+| `apps/playground-admin/src/main.ts` → `fetcher` | Gửi header `x-demo-actor` | Gửi token thật (12.2) |
+| `apps/playground-admin/src/pages/PublicPageView.vue`, `src/blocks/*` | Trang public mẫu | Có thể bỏ: website thật nằm ở dự án |
+
+**Biến môi trường** của API (file `apps/playground-api/.env`):
+
+```bash
+DATABASE_URL=postgresql://user:pass@db-host:5432/cms      # Postgres riêng cho CMS
+CMS_PREVIEW_SECRET=<chuỗi ngẫu nhiên ≥ 32 ký tự>
+PORT=3100
+# + biến S3/R2 và khoá kiểm tra JWT (12.2)
+```
+
+**Tạo bảng** (không chạy `db:seed` trên môi trường thật, đó là dữ liệu demo):
+
+```bash
+cd apps/playground-api
+pnpm prisma:generate
+pnpm db:migrate
+```
+
+### 12.2 Nối đăng nhập: CMS kiểm tra JWT của dự án
+
+Người biên tập đăng nhập ở **hệ thống của dự án**. Dự án cấp JWT, CMS chỉ **kiểm tra** JWT đó, không có bảng user riêng.
+
+**Phía dự án** (Laravel, Django… đều làm được): khi đăng nhập, cấp JWT có `sub` (ID người dùng) và `roles` (VD `["CONTENT_EDITOR"]`), ký bằng khoá dùng chung với CMS (HS256) hoặc khoá riêng có public key/JWKS (RS256).
+
+**Phía CMS:** viết adapter theo mẫu [mục 5.1](#51-phân-quyền-cmsauthadapter-bắt-buộc), kiểm tra chữ ký bằng khoá đó (VD dùng thư viện `jose`). `can()` quyết định vai trò nào được sửa, được xuất bản.
+
+**Trang admin CMS lấy token bằng cách nào** (chọn 1):
+
+| Cách | Làm thế nào | Hợp khi |
+|---|---|---|
+| A. Cookie chung domain | Dự án đặt cookie JWT cho `.example.com` (HttpOnly, Secure). Admin CMS ở `cms.example.com` gọi API với `credentials: 'include'`, adapter đọc token từ cookie | Dự án và CMS cùng domain gốc (khuyến nghị) |
+| B. Trang đăng nhập riêng trong admin CMS | Admin CMS có form gọi API đăng nhập của dự án, giữ token trong bộ nhớ, gắn `Authorization: Bearer` trong `fetcher` | Khác domain, hoặc dự án đã có API đăng nhập trả JWT |
+
+```ts
+// apps/playground-admin/src/main.ts — cách A
+fetcher: (url, init) => fetch(url, { ...init, credentials: 'include' }),
+// cách B
+fetcher: (url, init) =>
+  fetch(url, { ...init, headers: { ...(init?.headers as Record<string, string>), Authorization: `Bearer ${getToken()}` } }),
+```
+
+### 12.3 Website của dự án lấy nội dung
+
+Website gọi **API public** (không cần đăng nhập, có cache):
+
+```
+GET https://cms-api.example.com/api/v1/cms/pages/trang-chu
+```
+
+```jsonc
+{
+  "success": true,
+  "data": {
+    "slug": "trang-chu",
+    "title": { "vi": "Trang chủ", "en": "Home" },
+    "metaDescription": { "vi": "…", "en": "…" },
+    "blocks": [
+      {
+        "blockKey": "hero",
+        "blockType": "hero_banner",
+        "contents": [
+          { "contentType": "hero_title", "content": { "line1": { "vi": "Xây website", "en": "Build websites" } } },
+          { "contentType": "rich_text", "content": { "html": { "vi": "<p>…</p>", "en": "<p>…</p>" } } }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- Trang chưa xuất bản hoặc không tồn tại → `404`.
+- Chỉ trả khối **đang hiện**, theo đúng thứ tự đã sắp xếp.
+- Text đa ngôn ngữ là object `{ vi, en }`; website tự chọn ngôn ngữ.
+- HTML (`rich_text`, câu trả lời FAQ) **đã được lọc** khi lưu; website nên lọc thêm một lần (VD DOMPurify) trước khi chèn vào trang.
+- Ảnh: cạnh mỗi field `…Key` có thêm `…Url` đầy đủ.
+
+**Theo công nghệ website:**
+
+| Website | Cách lấy |
+|---|---|
+| JavaScript/TypeScript (React, Next, Angular, Svelte…) | Dùng `createCmsClient` của `@mini-cms/sdk` (cài theo mục 3.0, không cần Vue), rồi tự viết component cho từng `blockType` |
+| PHP, Python, Java… | Gọi HTTP `GET` ở trên, đọc `data.blocks`, render từng `blockType` bằng template của dự án |
+
+Chi tiết từng API: [mục 6](#6-danh-sách-api). Xem trước bản nháp: `GET /api/v1/cms/pages/:slug/preview?token=…` (token lấy từ nút **Xem trước** trong admin).
+
+### 12.4 Chạy trên server
+
+```bash
+# API
+cd apps/playground-api
+pnpm start                       # chạy bằng tsx; nên đặt sau PM2/systemd hoặc đóng gói Docker
+
+# Trang admin: build ra file tĩnh (tự copy TinyMCE vào bản build)
+cd apps/playground-admin
+pnpm build                       # → apps/playground-admin/dist/
+```
+
+Admin gọi API theo đường dẫn tương đối `/api/v1`, nên đặt cả hai **sau cùng một domain** bằng reverse proxy:
+
+```nginx
+server {
+  server_name cms.example.com;
+  root /srv/CMS_mini/apps/playground-admin/dist;
+  location /api/ { proxy_pass http://127.0.0.1:3100; }
+  location /     { try_files $uri /index.html; }
+}
+```
+
+Nếu API ở domain khác, sửa `apiBaseUrl` trong `apps/playground-admin/src/main.ts` thành URL đầy đủ và cho domain admin vào CORS.
+
+**Trước khi mở cho người dùng thật**, kiểm tra lại [mục 7](#7-bảo-mật-và-vận-hành): rate limit, CORS bucket, giấy phép TinyMCE.
+
+### 12.5 Prompt mẫu cho dự án khác công nghệ
+
+Copy vào AI agent đang mở **repo CMS_mini** (đã clone), điền phần `[...]`:
+
+```text
+Tôi muốn dùng Mini Product CMS (repo này) cho một dự án KHÔNG dùng NestJS/Prisma/Vue,
+theo kiểu "dịch vụ riêng". Hãy ĐỌC KỸ HUONG-DAN-SU-DUNG.md, đặc biệt mục 12, 4.1, 5.1, 5.2, 7.
+
+Thông tin dự án:
+- Backend dự án: [Laravel 11 / Django / Express / Spring…], đăng nhập bằng [JWT / session]
+- Website: [Next.js / Nuxt / Blade / Django template…] — thư mục [./web] (nếu có quyền sửa)
+- Domain: website [example.com], dịch vụ CMS dự kiến [cms.example.com]
+- Cách admin CMS lấy token: [A. cookie chung domain .example.com / B. form đăng nhập gọi API ...]
+- JWT của dự án: thuật toán [HS256 / RS256], khoá ở biến env [JWT_SECRET / JWKS_URL],
+  claim ID người dùng [sub], claim vai trò [roles]; vai trò được sửa: [EDITOR], được xuất bản: [ADMIN]
+- Ngôn ngữ nội dung: [vi, en]
+- Loại khối riêng: [VD: "Bảng giá" gồm các gói (tên, giá, danh sách tính năng)] / [không]
+- Lưu ảnh: [S3 / R2 / MinIO], biến env: [...]
+- Postgres cho CMS: [đã có / cần dựng bằng Docker]
+
+Yêu cầu:
+1. Đọc hướng dẫn và code, báo cáo kế hoạch rồi DỪNG chờ tôi duyệt.
+2. Chỉ sửa trong apps/playground-api và apps/playground-admin (theo bảng mục 12.1).
+   Không sửa code trong packages/.
+3. Viết CmsAuthAdapter kiểm tra JWT của dự án; bỏ HeaderAuthAdapter, MemoryStorageAdapter,
+   PlaygroundMediaController; giới hạn CORS theo domain thật.
+4. Có test cho adapter (token hợp lệ, hết hạn, sai chữ ký, thiếu vai trò).
+5. Nếu tôi có quyền sửa website: viết phần gọi GET /api/v1/cms/pages/:slug và hiển thị từng
+   loại khối bằng công nghệ của website.
+6. Không commit/push khi tôi chưa duyệt.
+```
