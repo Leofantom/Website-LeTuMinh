@@ -4,7 +4,7 @@ Mini Product CMS là bộ package CMS dùng lại cho nhiều dự án. Nội du
 
 Mỗi dự án chỉ cần **cài package + viết một file cấu hình + nối 4 bảng vào database**. Không phải sửa code lõi.
 
-> Tài liệu thiết kế chi tiết (SRS, kiến trúc, API, DB, test) nằm trong vault Obsidian: `musica-obsidion/docs/obsidian-vault/07-Superpowers/Specs/2026-11-28-mini-product-cms-master-spec.md`.
+> Tài liệu thiết kế chi tiết (spec, kiến trúc, API, DB, test, quyết định kiến trúc, backlog) nằm trong thư mục [docs/](docs/README.md).
 
 ---
 
@@ -554,7 +554,7 @@ Tất cả đường dẫn bên dưới đều có thêm `routePrefix` ở đầ
 | GET | `/cms/pages/:slug` | công khai (cache) |
 | GET | `/cms/pages/:slug/preview?token=` | công khai (cần token) |
 
-Request/response mẫu chi tiết: `musica-obsidion/docs/obsidian-vault/05-API/API-Mini-Product-CMS.md`.
+Request/response mẫu chi tiết: [docs/05-API/API-Mini-Product-CMS.md](docs/05-API/API-Mini-Product-CMS.md).
 
 Ngoài API HTTP, có thể gọi service trực tiếp từ code backend: `PagesService`, `BlocksService`, `ContentsService`, `PublicPagesService`, `MediaService`. Xem ví dụ seed tại `apps/playground-api/prisma/seed.ts`. Các service này validate dữ liệu giống hệt API.
 
@@ -606,7 +606,7 @@ pnpm build              # build 5 package ra dist/
 
 - Test dùng Vitest. Có thể dùng **fake Prisma trong bộ nhớ** để test service mà không cần DB: `import { createFakeCmsPrisma } from '@mini-cms/core/testing'`. Dự án host cũng dùng được fake này.
 - Trên Windows, nên chạy lệnh từ đường dẫn `C:/...` (chữ ổ đĩa viết hoa).
-- Quy trình phát triển (Spec → Plan → TDD → Review) theo `CLAUDE.md` của workspace. Tài liệu lưu trong vault Obsidian.
+- Quy trình phát triển: Spec → Plan → TDD → Review. Tài liệu thiết kế và báo cáo nằm trong [docs/](docs/README.md); khi thay đổi thiết kế, cập nhật luôn ở đó.
 
 ---
 
