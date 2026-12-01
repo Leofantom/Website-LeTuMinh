@@ -31,7 +31,7 @@ Mỗi dự án chỉ cần **cài package + viết một file cấu hình + nố
 ## 1. Bộ package gồm những gì
 
 ```
-mini-product-CMS/
+CMS_mini/
 ├── packages/
 │   ├── cms-contracts/   @mini-cms/contracts  Kiểu dữ liệu, Zod schema, preset block/content, helper đa ngôn ngữ
 │   ├── cms-core/        @mini-cms/core       Module NestJS: API admin + API public
@@ -68,7 +68,8 @@ Lịch sử (cms_audit_logs)     ai sửa gì, khi nào, thay đổi những gì
 Cần có **Docker Desktop** đang chạy (Postgres của playground chạy trong Docker, cổng `54329`, **không** đụng tới DB của dự án khác).
 
 ```bash
-cd mini-product-CMS
+git clone https://github.com/theminhdayma/CMS_mini.git
+cd CMS_mini
 pnpm install
 pnpm db:up                                    # Postgres (DB cms_playground + cms_test)
 
@@ -98,7 +99,7 @@ Sau đó mở trình duyệt:
 Ở giai đoạn v1, package được dùng **nội bộ** (chưa publish lên npm registry). Có 2 cách đưa vào dự án:
 
 - Dự án nằm cùng workspace pnpm: khai báo `"@mini-cms/core": "workspace:*"`.
-- Dự án ở repo khác: chạy `pnpm build` trong `mini-product-CMS`, rồi trong dự án khai báo `"@mini-cms/core": "file:../mini-product-CMS/packages/cms-core"` (tương tự cho các package khác), hoặc `pnpm pack` để tạo file `.tgz`.
+- Dự án ở repo khác: chạy `pnpm build` trong `CMS_mini`, rồi trong dự án khai báo `"@mini-cms/core": "file:../CMS_mini/packages/cms-core"` (tương tự cho các package khác), hoặc `pnpm pack` để tạo file `.tgz`.
 
 ### 3.1 Database
 
@@ -607,38 +608,68 @@ Khi nhờ AI agent (Claude Code, Cursor, Gemini…) tích hợp CMS vào một d
 | Đăng nhập và phân quyền | `CmsAuthAdapter` | **Bắt buộc tự viết** ([mục 5.1](#51-phân-quyền-cmsauthadapter-bắt-buộc)) |
 | Nơi lưu file | `S3StorageAdapter` (S3, MinIO, Supabase, R2) | Cấu hình bucket và CORS |
 
+**Bước chuẩn bị:** clone repo về **cạnh** dự án mới rồi build một lần:
+
+```bash
+git clone https://github.com/theminhdayma/CMS_mini.git
+cd CMS_mini && pnpm install && pnpm build
+```
+
+```
+projects/
+├── CMS_mini/        ← repo CMS
+└── du-an-moi/       ← dự án cần gắn CMS (mở AI agent ở đây)
+```
+
 **Prompt:**
 
 ```text
 Tôi muốn tích hợp Mini Product CMS vào dự án này.
 
-Nguồn: thư mục [đường-dẫn]/mini-product-CMS. Hãy ĐỌC KỸ file HUONG-DAN-SU-DUNG.md
-trước khi làm bất cứ việc gì, và làm đúng theo hướng dẫn trong đó.
+Nguồn: https://github.com/theminhdayma/CMS_mini — đã clone ở [../CMS_mini].
+(Nếu chưa có thì clone về cạnh dự án này, chạy `pnpm install && pnpm build` trong đó.)
+Hãy ĐỌC KỸ file CMS_mini/HUONG-DAN-SU-DUNG.md trước khi làm bất cứ việc gì,
+và tham khảo bản đã nối sẵn ở CMS_mini/apps/playground-api và apps/playground-admin.
 
 Thông tin dự án:
-- Backend: [NestJS 11 + Prisma + Postgres — đường dẫn thư mục backend]
-- Trang quản trị: [Vue 3 — đường dẫn] / [chưa có, không cần]
-- Website hiển thị: [Vue/Nuxt/React — đường dẫn]
-- Cách cài package: [workspace:* nếu cùng monorepo / file:../mini-product-CMS/packages/... nếu khác repo]
+- Backend: [NestJS + Prisma + Postgres — thư mục ./backend]
+- Trang quản trị: [Vue 3 — thư mục ./admin] / [chưa có]
+- Website: [Vue/Nuxt — thư mục ./web]
+- Cài package bằng: file:../CMS_mini/packages/<tên-package>
 
 Cấu hình CMS:
 - Ngôn ngữ: [vi, en] — mặc định [vi]
-- Kiểu trang: [dynamic: tạo/xoá tự do] hoặc [fixed: chỉ các trang: trang-chu, gioi-thieu, footer]
-- Loại khối/nội dung riêng cần thêm (ngoài bộ lõi): [VD: "bảng giá" gồm các gói (tên, giá, danh sách tính năng)] / [không có]
-- Phân quyền: đăng nhập hiện tại của dự án là [JWT Bearer / session cookie — file guard ở đâu];
-  vai trò được sửa nội dung: [CONTENT_EDITOR]; được xuất bản: [ADMIN]
-- Lưu ảnh: [S3/MinIO/Supabase/R2 — tên biến env chứa bucket/key/endpoint]
-- Cache: [1 instance → memory] / [nhiều instance → Redis có sẵn ở đâu]
+- Kiểu trang: [dynamic: tạo/xoá tự do] / [fixed: chỉ các trang trang-chu, gioi-thieu, footer]
+- Loại khối riêng cần thêm: [VD: "Bảng giá" gồm các gói (tên, giá, danh sách tính năng)] / [không]
+- Đăng nhập: dự án dùng [JWT Bearer / session cookie], guard ở [đường dẫn file];
+  vai trò được sửa nội dung: [EDITOR]; được xuất bản: [ADMIN]
+- Lưu ảnh: [S3 / MinIO / Supabase / R2], biến env: [S3_BUCKET, S3_ACCESS_KEY, ...]
+- Cache: [memory] / [Redis có sẵn ở ...]
 - Route prefix API: [api/v1]
 
 Yêu cầu:
 1. Đọc hướng dẫn và code hiện tại, báo cáo kế hoạch tích hợp rồi DỪNG chờ tôi duyệt.
-2. Không sửa code bên trong mini-product-CMS/packages. Mọi tuỳ biến phải nằm ở phía dự án
-   (file cấu hình, adapter, component hiển thị khối).
-3. Viết CmsAuthAdapter dùng cơ chế đăng nhập thật của dự án. Không dùng HeaderAuthAdapter của playground.
-4. Sau khi thêm 4 bảng, chạy `mini-cms-check-compat` để kiểm tra schema.
-5. Có test cho adapter và cho loại nội dung riêng (dùng createFakeCmsPrisma từ @mini-cms/core/testing).
-6. Không commit/push khi tôi chưa duyệt.
+2. Không sửa code trong CMS_mini/packages. Mọi tuỳ biến nằm phía dự án
+   (cấu hình, adapter, component hiển thị khối).
+3. Viết CmsAuthAdapter dùng đăng nhập thật của dự án, không dùng HeaderAuthAdapter của playground.
+4. Thêm 4 bảng CMS vào schema.prisma, migrate, rồi chạy `mini-cms-check-compat` để kiểm tra.
+5. Viết component hiển thị cho từng loại khối theo giao diện của dự án.
+6. Có test cho adapter và loại khối riêng (dùng createFakeCmsPrisma từ @mini-cms/core/testing).
+7. Không commit/push khi tôi chưa duyệt.
+```
+
+**Ví dụ đã điền (dự án bán khoá học):**
+
+```text
+- Backend: NestJS + Prisma + Postgres — ./api
+- Trang quản trị: Vue 3 — ./admin
+- Website: Nuxt 3 — ./web
+- Ngôn ngữ: vi — mặc định vi
+- Kiểu trang: fixed: trang-chu, gioi-thieu, lien-he, footer
+- Loại khối riêng: "Danh sách khoá học nổi bật" (tiêu đề, mô tả, ảnh, giá, link)
+- Đăng nhập: JWT Bearer, guard ở api/src/auth/jwt.guard.ts; EDITOR sửa, ADMIN xuất bản
+- Lưu ảnh: Cloudflare R2, biến env R2_BUCKET, R2_ACCESS_KEY, R2_SECRET_KEY, R2_ENDPOINT
+- Cache: memory
 ```
 
 **Mẹo khi điền prompt:**
@@ -646,4 +677,6 @@ Yêu cầu:
 - Không có trang quản trị Vue: ghi "chưa có". Agent chỉ tích hợp backend + website, còn nội dung vẫn quản lý được qua API hoặc qua service trong code.
 - Website không dùng Vue: `@mini-cms/sdk` (phần `createCmsClient`, `pickText`, `sanitizeForRender`) vẫn dùng được với mọi framework. Chỉ `@mini-cms/sdk/vue` là riêng cho Vue.
 - Dự án có quy trình riêng (CLAUDE.md, workflow Spec → Plan → TDD): agent sẽ làm theo quy trình đó. Prompt này chỉ cung cấp thông tin đầu vào.
+- Điền càng cụ thể (đường dẫn file guard, tên biến env) thì agent càng ít đoán sai.
+- Yêu cầu số 1 (báo kế hoạch rồi dừng) giúp bạn kiểm tra trước khi agent sửa code.
 - Dự án dùng mã nguồn đóng hoặc giao cho khách hàng: thêm vào prompt "kiểm tra giấy phép TinyMCE theo mục 7 trước khi dùng".
