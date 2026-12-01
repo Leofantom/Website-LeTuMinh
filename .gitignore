@@ -8,3 +8,4 @@ coverage/
 *.tsbuildinfo
 apps/playground-admin/public/tinymce/
 .DS_Store
+release/

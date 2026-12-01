@@ -96,10 +96,49 @@ Sau đó mở trình duyệt:
 
 ## 3. Tích hợp vào dự án mới
 
-Ở giai đoạn v1, package được dùng **nội bộ** (chưa publish lên npm registry). Có 2 cách đưa vào dự án:
+Ở giai đoạn v1, package được dùng **nội bộ** (chưa publish lên npm registry). Dự án mới cài package từ file `.tgz` do repo này đóng gói.
 
-- Dự án nằm cùng workspace pnpm: khai báo `"@mini-cms/core": "workspace:*"`.
-- Dự án ở repo khác: chạy `pnpm build` trong `CMS_mini`, rồi trong dự án khai báo `"@mini-cms/core": "file:../CMS_mini/packages/cms-core"` (tương tự cho các package khác), hoặc `pnpm pack` để tạo file `.tgz`.
+### 3.0 Cài package vào dự án
+
+**Bước 1: Đóng gói** (trong `CMS_mini`, chạy lại mỗi khi CMS có cập nhật):
+
+```bash
+pnpm install
+pnpm pack:all      # build + đóng gói 5 package vào CMS_mini/release/*.tgz, in sẵn đoạn cấu hình cần dán
+```
+
+**Bước 2: Khai báo trong dự án mới** (giả sử `CMS_mini/` nằm cạnh thư mục dự án). Chỉ cần khai báo package dự án dùng, nhưng phần `overrides` phải có **đủ cả 5 dòng**:
+
+```jsonc
+// package.json
+"dependencies": {
+  "@mini-cms/contracts": "file:../CMS_mini/release/mini-cms-contracts-0.1.0.tgz",
+  "@mini-cms/core": "file:../CMS_mini/release/mini-cms-core-0.1.0.tgz",       // backend
+  "@mini-cms/schema": "file:../CMS_mini/release/mini-cms-schema-0.1.0.tgz",   // backend
+  "@mini-cms/admin": "file:../CMS_mini/release/mini-cms-admin-0.1.0.tgz",     // trang quản trị
+  "@mini-cms/sdk": "file:../CMS_mini/release/mini-cms-sdk-0.1.0.tgz"          // website
+}
+```
+
+```yaml
+# pnpm-workspace.yaml (tạo mới nếu chưa có) — giúp các package tìm thấy nhau
+overrides:
+  '@mini-cms/contracts': file:../CMS_mini/release/mini-cms-contracts-0.1.0.tgz
+  '@mini-cms/core': file:../CMS_mini/release/mini-cms-core-0.1.0.tgz
+  '@mini-cms/schema': file:../CMS_mini/release/mini-cms-schema-0.1.0.tgz
+  '@mini-cms/admin': file:../CMS_mini/release/mini-cms-admin-0.1.0.tgz
+  '@mini-cms/sdk': file:../CMS_mini/release/mini-cms-sdk-0.1.0.tgz
+```
+
+Dự án dùng **npm** thay vì pnpm: đặt các dòng trên vào trường `"overrides"` trong `package.json` (cách này chưa được kiểm tra tự động).
+
+Sau đó chạy `pnpm install`. Đường dẫn `file:` tính từ thư mục chứa `package.json` của dự án; nếu backend nằm sâu hơn (VD `du-an-moi/api/`) thì thêm `../` cho đúng.
+
+> ⚠️ **Không** trỏ `file:` thẳng vào `CMS_mini/packages/...`: các package phụ thuộc nhau bằng `workspace:*`, ra ngoài repo sẽ lỗi `ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`. Luôn dùng file `.tgz` từ `pnpm pack:all`.
+>
+> Kiểm tra việc cài sang dự án khác vẫn chạy: `pnpm verify:install` (đóng gói, cài vào một thư mục trống, import thử cả 5 package).
+
+Ở các mục dưới, package `@mini-cms/*` đã khai báo ở Bước 2; các thư viện khác (`zod`, `sharp`, `tinymce`…) cài bình thường bằng `pnpm add`.
 
 ### 3.1 Database
 
@@ -130,7 +169,8 @@ Lưu ý:
 **Bước 1: Cài package**
 
 ```bash
-pnpm add @mini-cms/core @mini-cms/contracts zod
+# @mini-cms/core, contracts, schema: đã khai báo ở mục 3.0
+pnpm add zod
 pnpm add sharp                                              # tuỳ chọn: tự resize ảnh
 pnpm add @aws-sdk/client-s3 @aws-sdk/s3-request-presigner   # nếu lưu file trên S3/MinIO/Supabase/R2
 ```
@@ -231,7 +271,8 @@ Cấu hình sai sẽ **báo lỗi ngay khi khởi động** (`CmsConfigError`), 
 ### 3.3 Trang quản trị (Vue 3)
 
 ```bash
-pnpm add @mini-cms/admin tinymce
+# @mini-cms/admin, contracts: đã khai báo ở mục 3.0
+pnpm add tinymce
 ```
 
 **Self-host TinyMCE** (không dùng CDN): copy `node_modules/tinymce` vào thư mục public của app. Có thể dùng sẵn script `apps/playground-admin/scripts/copy-tinymce.mjs` và gắn vào `predev`/`prebuild`.
@@ -288,7 +329,7 @@ app.use(
 ### 3.4 Website hiển thị nội dung
 
 ```bash
-pnpm add @mini-cms/sdk
+# @mini-cms/sdk, contracts: đã khai báo ở mục 3.0 (không cần lệnh pnpm add)
 ```
 
 ```ts
@@ -612,7 +653,7 @@ Khi nhờ AI agent (Claude Code, Cursor, Gemini…) tích hợp CMS vào một d
 
 ```bash
 git clone https://github.com/theminhdayma/CMS_mini.git
-cd CMS_mini && pnpm install && pnpm build
+cd CMS_mini && pnpm install && pnpm pack:all
 ```
 
 ```
@@ -627,7 +668,7 @@ projects/
 Tôi muốn tích hợp Mini Product CMS vào dự án này.
 
 Nguồn: https://github.com/theminhdayma/CMS_mini — đã clone ở [../CMS_mini].
-(Nếu chưa có thì clone về cạnh dự án này, chạy `pnpm install && pnpm build` trong đó.)
+(Nếu chưa có thì clone về cạnh dự án này, chạy `pnpm install && pnpm pack:all` trong đó.)
 Hãy ĐỌC KỸ file CMS_mini/HUONG-DAN-SU-DUNG.md trước khi làm bất cứ việc gì,
 và tham khảo bản đã nối sẵn ở CMS_mini/apps/playground-api và apps/playground-admin.
 
@@ -635,7 +676,7 @@ Thông tin dự án:
 - Backend: [NestJS + Prisma + Postgres — thư mục ./backend]
 - Trang quản trị: [Vue 3 — thư mục ./admin] / [chưa có]
 - Website: [Vue/Nuxt — thư mục ./web]
-- Cài package bằng: file:../CMS_mini/packages/<tên-package>
+- Cài package bằng: file .tgz từ `pnpm pack:all` + overrides (mục 3.0 của hướng dẫn)
 
 Cấu hình CMS:
 - Ngôn ngữ: [vi, en] — mặc định [vi]
