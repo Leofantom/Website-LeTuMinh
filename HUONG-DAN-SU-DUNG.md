@@ -301,7 +301,17 @@ Cấu hình sai sẽ **báo lỗi ngay khi khởi động** (`CmsConfigError`), 
 pnpm add tinymce
 ```
 
-**Self-host TinyMCE** (không dùng CDN): copy `node_modules/tinymce` vào thư mục public của app. Có thể dùng sẵn script `apps/playground-admin/scripts/copy-tinymce.mjs` và gắn vào `predev`/`prebuild`.
+**Self-host TinyMCE** (không dùng CDN): app phải phục vụ thư mục `node_modules/tinymce` tại đường dẫn `/tinymce`. Cách khuyến nghị cho app dùng Vite: copy file `apps/playground-admin/vite-plugins/tinymce-self-host.ts` vào dự án rồi khai báo:
+
+```ts
+// vite.config.ts
+import { tinymceSelfHost } from './vite-plugins/tinymce-self-host'
+export default defineConfig({ plugins: [vue(), tinymceSelfHost()] })
+```
+
+Plugin phục vụ TinyMCE thẳng từ `node_modules` khi chạy dev và tự copy vào `dist/tinymce` khi build. Không cần copy vào `public/`, không cần script `predev`, nên ai clone về chỉ cần `pnpm install` là có TinyMCE.
+
+> Không dùng Vite: tự copy `node_modules/tinymce` vào thư mục file tĩnh của app (bỏ các file `.d.ts`) trong bước build. Kiểm tra bằng cách mở `/tinymce/tinymce.min.js`: phải thấy mã JavaScript, không phải trang HTML.
 
 ```ts
 // main.ts

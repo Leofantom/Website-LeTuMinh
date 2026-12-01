@@ -98,3 +98,22 @@ $ pnpm -r run typecheck → 7/7 Done
 ```
 
 Ghi chú: `verify:install` không nằm trong `pnpm test` (mất ~1,5 phút, cần mạng/store pnpm), chạy trước mỗi lần phát hành. Đường npm (`"overrides"` trong package.json) mới chỉ ghi hướng dẫn, chưa kiểm tra tự động.
+
+## BUG-04 — TinyMCE 404 sau khi clone / chạy Vite trực tiếp (2026-12-01)
+
+| | |
+|---|---|
+| Hiện tượng | Ô soạn thảo báo "Không tải được TinyMCE từ /tinymce/tinymce.min.js", Console `404` |
+| Nguyên nhân | TinyMCE chỉ có khi script `predev` copy `node_modules/tinymce` vào `public/tinymce` (bị `.gitignore`). Chạy `vite` trực tiếp, hoặc thư mục bị xoá → mất TinyMCE. Kiểm tra cũ chỉ xem mã HTTP 200 nên bị trang HTML dự phòng của Vite đánh lừa |
+| RED | `vite-plugins/__tests__/tinymce-self-host.spec.ts` — `Cannot find module '../tinymce-self-host'` |
+| GREEN | Plugin Vite `tinymceSelfHost()`: dev phục vụ thẳng từ `node_modules/tinymce` (đúng Content-Type, file lạ/traversal → 404 thay vì HTML), build copy vào `dist/tinymce` (bỏ `.d.ts`). Bỏ `predev`/`prebuild`/`copy-tinymce.mjs` và dòng `.gitignore` |
+
+```
+$ npx vitest run        → 34 files · 350 passed (gồm 4 test plugin + test CheckSeo)
+$ npx eslint .          → exit 0
+$ pnpm -r run typecheck → 7/7 Done
+$ pnpm build (playground-admin) → dist/tinymce có đủ, 0 file .d.ts
+$ curl /tinymce/tinymce.min.js → 200 text/javascript (nội dung "TinyMCE version 8.11.0")
+```
+
+**Bài học:** kiểm tra file tĩnh phải xem Content-Type/nội dung, không chỉ mã 200 (SPA fallback trả 200 cho mọi đường dẫn).

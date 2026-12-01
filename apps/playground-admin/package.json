@@ -5,10 +5,7 @@
   "description": "Ứng dụng Vue mẫu dùng @mini-cms/admin + @mini-cms/sdk (chỉ dùng cho dev/demo)",
   "type": "module",
   "scripts": {
-    "copy-tinymce": "node scripts/copy-tinymce.mjs",
-    "predev": "pnpm copy-tinymce",
     "dev": "vite",
-    "prebuild": "pnpm copy-tinymce",
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },

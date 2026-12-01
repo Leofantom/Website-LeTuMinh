@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "noEmit": true, "jsx": "preserve" },
-  "include": ["src/**/*.ts", "src/**/*.vue", "../../packages/cms-admin/src/**/*.ts", "../../packages/cms-admin/src/**/*.vue", "../../packages/cms-sdk/src/**/*.ts"],
+  "include": ["src/**/*.ts", "vite-plugins/**/*.ts", "src/**/*.vue", "../../packages/cms-admin/src/**/*.ts", "../../packages/cms-admin/src/**/*.vue", "../../packages/cms-sdk/src/**/*.ts"],
   "exclude": ["../../packages/*/src/**/__tests__/**"]
 }
