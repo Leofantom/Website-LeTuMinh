@@ -1,0 +1,80 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Mini Product CMS — 4 model lõi. Tương thích 100% với bảng CMS của Musica
+// (tên bảng, cột, kiểu, default, index). Khác biệt duy nhất: KHÔNG có relation
+// tới User (created_by, updated_by, actor_id là UUID trơn) để host dùng bảng
+// user nào cũng được. Copy/nối file này vào schema.prisma của dự án.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model CmsPage {
+  id              String   @id @default(uuid()) @db.Uuid
+  slug            String   @unique @db.Text
+  title           String   @db.Text // JSON-string đa ngôn ngữ {"vi":"…","en":"…"}
+  metaDescription String?  @map("meta_description") @db.Text
+  ogImageKey      String?  @map("og_image_key") @db.Text
+  status          String   @default("draft") @db.Text // 'draft' | 'published' | 'archived'
+  ownerType       String?  @map("owner_type") @db.Text
+  ownerId         String?  @map("owner_id") @db.Uuid
+  createdBy       String   @map("created_by") @db.Uuid
+  updatedBy       String   @map("updated_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  blocks CmsBlock[]
+
+  @@index([status])
+  @@index([ownerType, ownerId])
+  @@map("cms_pages")
+}
+
+model CmsBlock {
+  id           String   @id @default(uuid()) @db.Uuid
+  pageId       String   @map("page_id") @db.Uuid
+  blockKey     String   @map("block_key") @db.Text
+  blockType    String   @map("block_type") @db.Text
+  label        String   @db.Text // JSON-string đa ngôn ngữ
+  icon         String?  @db.Text
+  groupKeys    String[] @default([]) @map("group_keys") @db.Text
+  displayOrder Int      @default(0) @map("display_order")
+  isVisible    Boolean  @default(true) @map("is_visible")
+  isFeatured   Boolean  @default(false) @map("is_featured")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  page     CmsPage      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  contents CmsContent[]
+
+  @@unique([pageId, blockKey])
+  @@index([pageId, displayOrder])
+  @@index([pageId, isVisible])
+  @@map("cms_blocks")
+}
+
+model CmsContent {
+  id           String   @id @default(uuid()) @db.Uuid
+  blockId      String   @map("block_id") @db.Uuid
+  contentType  String   @map("content_type") @db.Text
+  content      Json     @default("{}")
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  block CmsBlock @relation(fields: [blockId], references: [id], onDelete: Cascade)
+
+  @@index([blockId, displayOrder])
+  @@index([contentType])
+  @@map("cms_contents")
+}
+
+model CmsAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  entityType String   @map("entity_type") @db.Text // 'page' | 'block' | 'content'
+  entityId   String   @map("entity_id") @db.Uuid
+  action     String   @db.Text // 'create' | 'update' | 'delete' | 'publish' | 'unpublish' | 'archive' | 'reorder'
+  diff       Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([entityType, entityId, createdAt(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@map("cms_audit_logs")
+}

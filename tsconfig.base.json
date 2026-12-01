@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "declaration": true,
+    "sourceMap": true,
+    "types": ["node"],
+    "paths": {
+      "@mini-cms/contracts": ["./packages/cms-contracts/src/index.ts"],
+      "@mini-cms/core": ["./packages/cms-core/src/index.ts"],
+      "@mini-cms/core/testing": ["./packages/cms-core/src/entries/testing.ts"],
+      "@mini-cms/core/storage/s3": ["./packages/cms-core/src/entries/storage-s3.ts"],
+      "@mini-cms/core/storage/memory": ["./packages/cms-core/src/entries/storage-memory.ts"],
+      "@mini-cms/core/cache/memory": ["./packages/cms-core/src/entries/cache-memory.ts"],
+      "@mini-cms/core/cache/redis": ["./packages/cms-core/src/entries/cache-redis.ts"],
+      "@mini-cms/core/image/sharp": ["./packages/cms-core/src/entries/image-sharp.ts"],
+      "@mini-cms/schema": ["./packages/cms-schema/src/index.ts"],
+      "@mini-cms/sdk": ["./packages/cms-sdk/src/index.ts"],
+      "@mini-cms/sdk/vue": ["./packages/cms-sdk/src/vue/index.ts"],
+      "@mini-cms/admin": ["./packages/cms-admin/src/index.ts"]
+    }
+  }
+}

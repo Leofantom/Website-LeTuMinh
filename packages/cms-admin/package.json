@@ -1,0 +1,47 @@
+{
+  "name": "@mini-cms/admin",
+  "version": "0.1.0",
+  "description": "Bộ component Vue 3 quản trị Mini Product CMS (không phụ thuộc UI kit, TinyMCE qua adapter)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.build.json",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mini-cms/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "tinymce": ">=7.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "tinymce": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vue/test-utils": "^2.4.6",
+    "tinymce": "^8.2.0",
+    "vue": "^3.5.22",
+    "vue-tsc": "^3.1.0",
+    "jsdom": "^26.1.0",
+    "zod": "^4.1.12"
+  }
+}

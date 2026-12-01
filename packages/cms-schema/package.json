@@ -1,0 +1,24 @@
+{
+  "name": "@mini-cms/schema",
+  "version": "0.1.0",
+  "description": "Prisma schema fragment, SQL migration và công cụ kiểm tra tương thích cho Mini Product CMS",
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./prisma/cms.prisma": "./prisma/cms.prisma",
+    "./sql/0001_cms_init.sql": "./sql/0001_cms_init.sql"
+  },
+  "bin": { "mini-cms-check-compat": "./dist/cli.js" },
+  "files": ["dist", "prisma", "sql"],
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts --format cjs --dts --clean --tsconfig tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "sql:generate": "node scripts/generate-sql.mjs"
+  },
+  "devDependencies": {
+    "prisma": "~5.22.0",
+    "tsup": "^8.5.0"
+  }
+}

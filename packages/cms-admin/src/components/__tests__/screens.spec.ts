@@ -1,0 +1,224 @@
+import type { CmsBlockDto, CmsPageDto } from '@mini-cms/contracts'
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, reactive } from 'vue'
+import { CmsAdminApiError } from '../../api/cms-admin-api'
+import { moveItem } from '../../composables/useReorder'
+import CmsAuditLogPanel from '../CmsAuditLogPanel.vue'
+import CmsBlockDialog from '../CmsBlockDialog.vue'
+import CmsContentDialog from '../CmsContentDialog.vue'
+import CmsPageEditor from '../CmsPageEditor.vue'
+import CmsPageList from '../CmsPageList.vue'
+import { fakeApi, pluginWith, registryFixture } from '../../__tests__/helpers'
+
+const now = '2026-11-28T00:00:00.000Z'
+const block = (id: string, extra: Partial<CmsBlockDto> = {}): CmsBlockDto => ({
+  id,
+  pageId: 'p1',
+  blockKey: id,
+  blockType: 'faq_list',
+  label: { vi: `Khối ${id}`, en: `Block ${id}` },
+  icon: null,
+  groupKeys: [],
+  displayOrder: 0,
+  isVisible: true,
+  isFeatured: false,
+  createdAt: now,
+  updatedAt: now,
+  contents: [],
+  ...extra,
+})
+const page = (extra: Partial<CmsPageDto> = {}): CmsPageDto => ({
+  id: 'p1',
+  slug: 'trang-chu',
+  title: { vi: 'Trang chủ', en: 'Home' },
+  metaDescription: null,
+  ogImageKey: null,
+  ogImagePreviewUrl: null,
+  status: 'draft',
+  createdAt: now,
+  updatedAt: now,
+  createdBy: 'u',
+  updatedBy: 'u',
+  blocks: [block('a'), block('b'), block('c')],
+  ...extra,
+})
+
+describe('moveItem', () => {
+  it('di chuyển phần tử, không đổi mảng gốc', () => {
+    const src = ['a', 'b', 'c']
+    expect(moveItem(src, 0, 2)).toEqual(['b', 'c', 'a'])
+    expect(moveItem(src, 2, 0)).toEqual(['c', 'a', 'b'])
+    expect(moveItem(src, 1, 1)).toEqual(src)
+    expect(moveItem(src, 0, 9)).toEqual(src)
+    expect(src).toEqual(['a', 'b', 'c'])
+  })
+})
+
+describe('CmsPageList', () => {
+  const summary = (slug: string) => ({ id: slug, slug, title: { vi: slug, en: slug }, status: 'draft' as const, updatedAt: now, updatedBy: 'u', blockCount: 2 })
+
+  it('hiển thị danh sách, tìm kiếm & lọc gọi lại API, bấm mở trang emit open', async () => {
+    const api = fakeApi({
+      listPages: vi.fn(async () => ({ items: [summary('a'), summary('b')], pagination: { page: 1, pageSize: 20, totalItems: 2, totalPages: 1, hasNextPage: false, hasPrevPage: false } })),
+    })
+    const w = mount(CmsPageList, { global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    expect(w.findAll('tbody tr')).toHaveLength(2)
+    await w.find('input[type="search"]').setValue('abc')
+    await w.find('form.cms-page-list__filters').trigger('submit')
+    await w.find('select[name="status"]').setValue('published')
+    await flushPromises()
+    expect(api.listPages).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'abc', status: 'published', page: 1 }))
+    await w.find('tbody tr [data-action="open"]').trigger('click')
+    expect(w.emitted('open')?.[0]).toEqual(['a'])
+  })
+
+  it('AD-07: mode fixed → ẩn nút tạo và xoá', async () => {
+    const api = fakeApi({
+      registry: vi.fn(async () => registryFixture({ pageMode: 'fixed', fixedSlugs: ['a'] })),
+      listPages: vi.fn(async () => ({ items: [summary('a')], pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false } })),
+    })
+    const w = mount(CmsPageList, { global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    expect(w.find('[data-action="create"]').exists()).toBe(false)
+    expect(w.find('[data-action="delete"]').exists()).toBe(false)
+  })
+
+  it('mode dynamic → tạo trang gọi createPage rồi emit open', async () => {
+    const api = fakeApi({ createPage: vi.fn(async () => page({ id: 'new' })) })
+    const w = mount(CmsPageList, { global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    await w.find('[data-action="create"]').trigger('click')
+    await w.find('form.cms-page-create input[name="title"]').setValue('Giới thiệu')
+    await w.find('form.cms-page-create').trigger('submit')
+    await flushPromises()
+    expect(api.createPage).toHaveBeenCalledWith({ title: 'Giới thiệu' })
+    expect(w.emitted('open')?.[0]).toEqual(['new'])
+  })
+})
+
+describe('CmsPageEditor', () => {
+  const mountEditor = (api = fakeApi({ getPage: vi.fn(async () => page()) })) =>
+    ({ api, w: mount(CmsPageEditor, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api)], stubs: { teleport: true } } }) })
+
+  it('hiển thị block theo thứ tự; nút xuống gọi reorderBlocks đúng thứ tự mới', async () => {
+    const { api, w } = mountEditor(fakeApi({ getPage: vi.fn(async () => page()), reorderBlocks: vi.fn(async () => ({ items: [] })) }))
+    await flushPromises()
+    expect(w.findAll('.cms-block-card__title').map((n) => n.text())).toEqual(['Khối a', 'Khối b', 'Khối c'])
+    await w.findAll('[data-action="move-down"]')[0]!.trigger('click')
+    await flushPromises()
+    expect(api.reorderBlocks).toHaveBeenCalledWith('p1', ['b', 'a', 'c'])
+  })
+
+  it('publish gọi transitionPage và cập nhật trạng thái', async () => {
+    const api = fakeApi({ getPage: vi.fn(async () => page()), transitionPage: vi.fn(async () => page({ status: 'published' })) })
+    const { w } = mountEditor(api)
+    await flushPromises()
+    await w.find('[data-action="publish"]').trigger('click')
+    await flushPromises()
+    expect(api.transitionPage).toHaveBeenCalledWith('p1', 'publish')
+    expect(w.find('.cms-status').text()).toContain('published')
+    expect(w.find('[data-action="unpublish"]').exists()).toBe(true)
+  })
+
+  it('bật/tắt hiển thị block gọi updateBlock', async () => {
+    const api = fakeApi({ getPage: vi.fn(async () => page()), updateBlock: vi.fn(async () => block('a', { isVisible: false })) })
+    const { w } = mountEditor(api)
+    await flushPromises()
+    await w.findAll('[data-action="toggle-visible"]')[0]!.trigger('click')
+    await flushPromises()
+    expect(api.updateBlock).toHaveBeenCalledWith('a', { isVisible: false })
+  })
+
+  it('preview: lấy token rồi emit preview kèm previewPath', async () => {
+    const api = fakeApi({ getPage: vi.fn(async () => page()), previewToken: vi.fn(async () => ({ token: 't', expiresIn: 3600, previewPath: '/cms/pages/trang-chu/preview?token=t' })) })
+    const { w } = mountEditor(api)
+    await flushPromises()
+    await w.find('[data-action="preview"]').trigger('click')
+    await flushPromises()
+    expect(w.emitted('preview')?.[0]).toEqual([{ slug: 'trang-chu', token: 't', previewPath: '/cms/pages/trang-chu/preview?token=t' }])
+  })
+})
+
+describe('CmsBlockDialog', () => {
+  it('tạo block: chọn loại từ registry, gửi createBlock', async () => {
+    const api = fakeApi({ createBlock: vi.fn(async () => block('new')) })
+    const w = mount(CmsBlockDialog, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    expect(w.findAll('select[name="blockType"] option').length).toBe(6)
+    await w.find('select[name="blockType"]').setValue('cta_banner')
+    await w.find('input[name="blockKey"]').setValue('cta')
+    await w.findAll('.cms-localized-input input')[0]!.setValue('Kêu gọi')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.createBlock).toHaveBeenCalledWith('p1', expect.objectContaining({ blockKey: 'cta', blockType: 'cta_banner', label: { vi: 'Kêu gọi', en: '' } }))
+    expect(w.emitted('saved')).toBeTruthy()
+  })
+})
+
+describe('CmsContentDialog', () => {
+  it('AD-03: dùng editor tuỳ biến nếu đã đăng ký, không thì CmsSchemaForm', async () => {
+    const Custom = defineComponent({ props: { modelValue: Object }, setup: () => () => h('div', { class: 'custom-editor' }) })
+    const api = fakeApi()
+    const w = mount(CmsContentDialog, {
+      props: { block: block('a'), contentType: 'faq_item' },
+      global: { plugins: [pluginWith(api, { editors: { faq_item: Custom } })] },
+    })
+    await flushPromises()
+    expect(w.find('.custom-editor').exists()).toBe(true)
+    const w2 = mount(CmsContentDialog, { props: { block: block('a'), contentType: 'heading' }, global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    expect(w2.find('.cms-schema-form').exists()).toBe(true)
+  })
+
+  it('AD-08: lỗi CMS_CONTENT_SCHEMA_INVALID → hiển thị details', async () => {
+    const api = fakeApi({
+      createContent: vi.fn(async () => Promise.reject(new CmsAdminApiError(400, 'CMS_CONTENT_SCHEMA_INVALID', 'Nội dung không đúng định dạng', ['text.en: Too small']))),
+    })
+    const w = mount(CmsContentDialog, { props: { block: block('a'), contentType: 'heading' }, global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.find('.cms-error').text()).toContain('text.en: Too small')
+    expect(w.emitted('saved')).toBeUndefined()
+  })
+
+  it('sửa content có sẵn gọi updateContent với payload mới', async () => {
+    const existing = { id: 'c1', blockId: 'a', contentType: 'heading', content: { text: { vi: 'A', en: 'A' } }, displayOrder: 0, createdAt: now, updatedAt: now }
+    const api = fakeApi({ updateContent: vi.fn(async () => existing) })
+    const w = mount(CmsContentDialog, { props: { block: block('a'), content: existing }, global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    await w.find('[data-field="text"] input').setValue('Mới')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.updateContent).toHaveBeenCalledWith('c1', { text: { vi: 'Mới', en: 'A' } })
+  })
+
+  it('BUG-01: mở sửa content đang là reactive proxy (như từ danh sách) không lỗi DataCloneError, không sửa vào bản gốc', async () => {
+    const existing = reactive({ id: 'c1', blockId: 'a', contentType: 'heading', content: { text: { vi: 'A', en: 'A' } }, displayOrder: 0, createdAt: now, updatedAt: now })
+    const api = fakeApi({ updateContent: vi.fn(async () => existing) })
+    const w = mount(CmsContentDialog, { props: { block: block('a'), content: existing }, global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    await w.find('[data-field="text"] input').setValue('Mới')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.updateContent).toHaveBeenCalledWith('c1', { text: { vi: 'Mới', en: 'A' } })
+    expect(existing.content.text.vi).toBe('A')
+  })
+})
+
+describe('CmsAuditLogPanel', () => {
+  it('hiển thị log có tên người sửa và action', async () => {
+    const api = fakeApi({
+      auditLogs: vi.fn(async () => ({
+        items: [{ id: 'l1', actorId: 'u', actorName: 'Lan', entityType: 'page' as const, entityId: 'p1', action: 'publish' as const, diff: null, createdAt: now }],
+        pagination: { page: 1, pageSize: 20, totalItems: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      })),
+    })
+    const w = mount(CmsAuditLogPanel, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api)] } })
+    await flushPromises()
+    expect(w.text()).toContain('Lan')
+    expect(w.text()).toContain('publish')
+  })
+})

@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - apps/*
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  prisma: true
+  '@prisma/client': true
+  '@prisma/engines': true
+  vue-demi: false

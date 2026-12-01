@@ -1,0 +1,38 @@
+{
+  "name": "playground-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ứng dụng NestJS mẫu tích hợp @mini-cms/core (chỉ dùng cho dev/test)",
+  "scripts": {
+    "prisma:sync": "node scripts/sync-schema.mjs",
+    "prisma:generate": "pnpm prisma:sync && prisma generate",
+    "prisma:migrate": "pnpm prisma:sync && prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@mini-cms/contracts": "workspace:*",
+    "@mini-cms/core": "workspace:*",
+    "@mini-cms/schema": "workspace:*",
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@prisma/client": "~5.22.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.34.4",
+    "express": "^5.1.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.1.0",
+    "@types/supertest": "^6.0.3",
+    "prisma": "~5.22.0",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.6",
+    "@types/express": "^5.0.3"
+  }
+}

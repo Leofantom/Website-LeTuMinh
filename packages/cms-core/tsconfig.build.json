@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "paths": {}, "module": "CommonJS", "moduleResolution": "Node10", "lib": ["ES2022", "DOM"] },
+  "include": ["src"],
+  "exclude": ["src/**/__tests__/**", "src/**/*.spec.ts"]
+}
