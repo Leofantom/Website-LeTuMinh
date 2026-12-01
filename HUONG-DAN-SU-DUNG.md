@@ -81,15 +81,38 @@ pnpm db:migrate                               # tạo 4 bảng CMS
 pnpm db:seed                                  # tạo trang demo "trang-chu" (đã xuất bản)
 pnpm dev                                      # API: http://localhost:3100
 
-# Mở terminal khác
-cd apps/playground-admin
+# Mở terminal THỨ 2, đứng ở thư mục chứa CMS_mini
+cd CMS_mini/apps/playground-admin
 pnpm dev                                      # Giao diện: http://localhost:5176
 ```
+
+Giữ **cả 2 terminal** mở trong lúc dùng (terminal 1 chạy API, terminal 2 chạy giao diện).
 
 Sau đó mở trình duyệt:
 
 - `http://localhost:5176/admin/pages`: danh sách trang. Bấm **Mở** để biên tập: thêm khối, thêm nội dung, kéo thả sắp xếp, ẩn/hiện, soạn rich text bằng TinyMCE, upload ảnh, **Xem trước**, **Xuất bản**.
+- `http://localhost:5176/admin/seo-checker`: trang **Kiểm tra SEO**, chấm điểm SEO cho trang.
 - `http://localhost:5176/p/trang-chu`: trang public render bằng `@mini-cms/sdk`, có chuyển ngôn ngữ VI/EN.
+
+**Lần sau chạy lại** (không cần clone, cài, migrate hay seed nữa):
+
+```bash
+# Terminal 1 (bật Docker Desktop trước)
+cd CMS_mini
+pnpm db:up
+cd apps/playground-api && pnpm dev
+
+# Terminal 2
+cd CMS_mini/apps/playground-admin && pnpm dev
+```
+
+**Lỗi thường gặp:**
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `EADDRINUSE ... 3100` hoặc `Port 5176 is in use` | Cổng đang bị chương trình khác (hoặc lần chạy trước) chiếm | Tắt chương trình đó, hoặc đóng terminal cũ đang chạy `pnpm dev` |
+| `pnpm db:up` báo không kết nối được Docker | Docker Desktop chưa bật hoặc đang khởi động | Bật Docker Desktop, đợi biểu tượng báo "running" rồi chạy lại |
+| Giao diện mở ra nhưng không có dữ liệu | Terminal 1 (API) chưa chạy hoặc đã tắt | Chạy lại `pnpm dev` trong `apps/playground-api` |
 
 > Playground dùng **phân quyền giả lập qua header** `x-demo-actor` và lưu ảnh **trong bộ nhớ** (mất khi tắt server). Hai thứ này **chỉ để demo**. Dự án thật phải thay bằng adapter thật ở [mục 5](#5-adapter-phân-quyền-lưu-file-cache-xử-lý-ảnh).
 
