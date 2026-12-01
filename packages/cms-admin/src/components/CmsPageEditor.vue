@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { pickText, type CmsBlockDto, type CmsContentDto, type CmsPageDto, type CmsRegistryDto } from '@mini-cms/contracts'
+import {
+  extractPageSeoInput,
+  pickText,
+  scoreSeo,
+  type CmsBlockDto,
+  type CmsContentDto,
+  type CmsPageDto,
+  type CmsRegistryDto,
+} from '@mini-cms/contracts'
 import { computed, onMounted, ref } from 'vue'
 import type { PageTransition } from '../api/cms-admin-api'
 import { moveItem, useReorder } from '../composables/useReorder'
@@ -8,8 +16,10 @@ import CmsAuditLogPanel from './CmsAuditLogPanel.vue'
 import CmsBlockDialog from './CmsBlockDialog.vue'
 import CmsContentList from './CmsContentList.vue'
 import CmsErrorBox from './CmsErrorBox.vue'
+import CmsIcon from './CmsIcon.vue'
 import CmsImageField from './CmsImageField.vue'
 import CmsLocalizedInput from './CmsLocalizedInput.vue'
+import CmsSeoScorePanel from './CmsSeoScorePanel.vue'
 
 const props = defineProps<{ pageId: string }>()
 const emit = defineEmits<{
@@ -22,10 +32,16 @@ const page = ref<CmsPageDto | null>(null)
 const registry = ref<CmsRegistryDto | null>(null)
 const error = ref<unknown>(null)
 const busy = ref(false)
+const activeTab = ref<'blocks' | 'seo' | 'history'>('blocks')
+const expandedBlocks = ref<Record<string, boolean>>({})
 const info = ref({ title: {} as Record<string, string>, slug: '', metaDescription: {} as Record<string, string>, ogImageKey: undefined as string | undefined })
 const blockDialog = ref<{ block: CmsBlockDto | null } | null>(null)
-const showHistory = ref(false)
 const savedNotice = ref(false)
+
+const seoLocale = ref(uiLocale)
+const seoMainKeyword = ref('')
+const seoSecondaryKeyword = ref('')
+const seoBaseUrl = ref('')
 
 const locales = computed(() => registry.value?.locales ?? ['vi'])
 const isFixed = computed(() => registry.value?.pageMode === 'fixed')
@@ -62,10 +78,32 @@ const load = async () => {
     const [p, r] = await Promise.all([api.getPage(props.pageId), loadRegistry()])
     page.value = p
     registry.value = r
+    if (!r.locales.includes(seoLocale.value)) {
+      seoLocale.value = r.defaultLocale ?? r.locales[0] ?? 'vi'
+    }
     syncInfo(p)
   })
 }
 onMounted(load)
+
+const pageSeoInput = computed(() => {
+  if (!page.value) {
+    return { mainKeyword: seoMainKeyword.value, title: '', meta: '', url: '', contentHtml: '' }
+  }
+  return extractPageSeoInput(page.value, {
+    locale: seoLocale.value,
+    fallbackLocale: registry.value?.defaultLocale,
+    mainKeyword: seoMainKeyword.value,
+    secondaryKeyword: seoSecondaryKeyword.value,
+    baseUrl: seoBaseUrl.value || undefined,
+  })
+})
+
+const pageSeoResult = computed(() => scoreSeo(pageSeoInput.value))
+
+const toggleExpand = (blockId: string) => {
+  expandedBlocks.value = { ...expandedBlocks.value, [blockId]: !expandedBlocks.value[blockId] }
+}
 
 const saveInfo = async () => {
   const p = page.value
@@ -143,81 +181,278 @@ const onBlockSaved = (block: CmsBlockDto) => {
 
 <template>
   <section v-if="page" class="cms-page-editor">
-    <header class="cms-toolbar">
-      <button type="button" class="cms-button cms-button--ghost" data-action="back" @click="emit('back')">← {{ t('back') }}</button>
-      <h2>{{ pickText(page.title, uiLocale) }}</h2>
-      <span :class="['cms-status', `cms-status--${page.status}`]" :title="page.status">{{ t(`status_${page.status}`) }} · {{ page.status }}</span>
-      <span class="cms-toolbar__spacer" />
-      <button type="button" class="cms-button cms-button--secondary" data-action="preview" :disabled="busy" @click="preview">{{ t('preview') }}</button>
-      <button v-if="page.status !== 'published'" type="button" class="cms-button cms-button--primary" data-action="publish" :disabled="busy" @click="transition('publish')">{{ t('publish') }}</button>
-      <button v-else type="button" class="cms-button cms-button--secondary" data-action="unpublish" :disabled="busy" @click="transition('unpublish')">{{ t('unpublish') }}</button>
-      <button v-if="page.status !== 'archived'" type="button" class="cms-button cms-button--ghost" data-action="archive" :disabled="busy" @click="transition('archive')">{{ t('archive') }}</button>
-    </header>
+    <div class="cms-card-shell">
+      <header class="cms-toolbar">
+        <button type="button" class="cms-button cms-button--ghost" data-action="back" @click="emit('back')">
+          <CmsIcon name="arrow-left" :size="14" />
+          <span>{{ t('back') }}</span>
+        </button>
+        <h2>{{ t('pageStructure') }}: {{ pickText(page.title, uiLocale) }}</h2>
+        <span :class="['cms-status', `cms-status--${page.status}`]" :title="page.status">{{ t(`status_${page.status}`) }} · {{ page.status }}</span>
 
-    <CmsErrorBox :error="error" />
+        <div class="cms-section-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            data-action="tab-blocks"
+            :aria-selected="activeTab === 'blocks'"
+            :class="['cms-section-tab', { 'cms-section-tab--active': activeTab === 'blocks' }]"
+            @click="activeTab = 'blocks'"
+          >
+            {{ t('blocks') }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-action="tab-seo"
+            :aria-selected="activeTab === 'seo'"
+            :class="['cms-section-tab', { 'cms-section-tab--active': activeTab === 'seo' }]"
+            @click="activeTab = 'seo'"
+          >
+            <CmsIcon name="search" :size="13" />
+            <span>{{ t('seoCheckTab') }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-action="history"
+            :aria-selected="activeTab === 'history'"
+            :class="['cms-section-tab', { 'cms-section-tab--active': activeTab === 'history' }]"
+            @click="activeTab = 'history'"
+          >
+            <CmsIcon name="history" :size="13" />
+            <span>{{ t('history') }}</span>
+          </button>
+        </div>
 
-    <details class="cms-card" open>
-      <summary>{{ t('pageInfo') }}</summary>
-      <form class="cms-form" @submit.prevent="saveInfo">
-        <div class="cms-field">
-          <label class="cms-field__label">{{ t('title') }}<span class="cms-required">*</span></label>
-          <CmsLocalizedInput v-model="info.title" :locales="locales" :max-length="450" required />
-        </div>
-        <div class="cms-field">
-          <label class="cms-field__label">{{ t('slug') }}</label>
-          <input v-model="info.slug" class="cms-input" name="slug" :disabled="isFixed" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-        </div>
-        <div class="cms-field">
-          <label class="cms-field__label">{{ t('metaDescription') }}</label>
-          <CmsLocalizedInput v-model="info.metaDescription" :locales="locales" :max-length="650" multiline />
-        </div>
-        <div class="cms-field">
-          <label class="cms-field__label">{{ t('ogImage') }}</label>
-          <CmsImageField v-model="info.ogImageKey" :preset="ogPreset" />
-        </div>
-        <footer class="cms-form__actions">
-          <span v-if="savedNotice" class="cms-muted">{{ t('saved') }} ✓</span>
-          <button type="submit" class="cms-button cms-button--primary" :disabled="busy">{{ t('save') }}</button>
-        </footer>
-      </form>
-    </details>
+        <span class="cms-toolbar__spacer" />
 
-    <div class="cms-toolbar">
-      <h3>{{ t('blocks') }}</h3>
-      <span class="cms-toolbar__spacer" />
-      <button type="button" class="cms-button cms-button--secondary" data-action="history" @click="showHistory = !showHistory">{{ t('history') }}</button>
-      <button type="button" class="cms-button cms-button--primary" data-action="add-block" @click="blockDialog = { block: null }">+ {{ t('addBlock') }}</button>
+        <button type="button" class="cms-button cms-button--secondary" data-action="preview" :disabled="busy" @click="preview">
+          <CmsIcon name="eye" :size="14" />
+          <span>{{ t('preview') }}</span>
+        </button>
+        <button v-if="page.status !== 'published'" type="button" class="cms-button cms-button--primary" data-action="publish" :disabled="busy" @click="transition('publish')">
+          <CmsIcon name="check" :size="14" />
+          <span>{{ t('publish') }}</span>
+        </button>
+        <button v-else type="button" class="cms-button cms-button--secondary" data-action="unpublish" :disabled="busy" @click="transition('unpublish')">
+          {{ t('unpublish') }}
+        </button>
+        <button v-if="page.status !== 'archived'" type="button" class="cms-button cms-button--ghost" data-action="archive" :disabled="busy" @click="transition('archive')">
+          <CmsIcon name="archive" :size="14" />
+          <span>{{ t('archive') }}</span>
+        </button>
+      </header>
+
+      <CmsErrorBox :error="error" />
+
+      <template v-if="activeTab === 'blocks'">
+        <details class="cms-card">
+          <summary>{{ t('pageInfo') }}</summary>
+          <form class="cms-form" @submit.prevent="saveInfo">
+            <div class="cms-grid-2">
+              <div class="cms-field">
+                <label class="cms-field__label">{{ t('title') }}<span class="cms-required">*</span></label>
+                <CmsLocalizedInput v-model="info.title" :locales="locales" :max-length="450" required />
+              </div>
+              <div class="cms-field">
+                <label class="cms-field__label">{{ t('slug') }}</label>
+                <input v-model="info.slug" class="cms-input cms-input--mono" name="slug" :disabled="isFixed" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+              </div>
+            </div>
+            <div class="cms-grid-2">
+              <div class="cms-field">
+                <label class="cms-field__label">{{ t('metaDescription') }}</label>
+                <CmsLocalizedInput v-model="info.metaDescription" :locales="locales" :max-length="650" multiline />
+              </div>
+              <div class="cms-field">
+                <label class="cms-field__label">{{ t('ogImage') }}</label>
+                <CmsImageField v-model="info.ogImageKey" :preset="ogPreset" />
+              </div>
+            </div>
+            <footer class="cms-form__actions">
+              <span v-if="savedNotice" class="cms-muted">{{ t('saved') }} ✓</span>
+              <button type="submit" class="cms-button cms-button--primary" :disabled="busy">{{ t('save') }}</button>
+            </footer>
+          </form>
+        </details>
+
+        <div class="cms-toolbar">
+          <h3>{{ t('blocks') }} ({{ page.blocks.length }})</h3>
+          <span class="cms-toolbar__spacer" />
+          <button type="button" class="cms-button cms-button--primary" data-action="add-block" @click="blockDialog = { block: null }">
+            <CmsIcon name="plus" :size="14" />
+            <span>{{ t('addBlock') }}</span>
+          </button>
+        </div>
+
+        <div class="cms-table-wrap">
+          <table class="cms-table">
+            <thead>
+              <tr>
+                <th style="width: 96px">{{ t('sectionCol') }}</th>
+                <th>{{ t('blockCol') }}</th>
+                <th style="width: 170px">{{ t('status') }}</th>
+                <th style="width: 220px; text-align: right">{{ t('editCol') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-for="(block, index) in page.blocks" :key="block.id">
+                <tr
+                  :class="['cms-block-card', { 'cms-block-row--hidden': !block.isVisible, 'cms-drop-target': reorder.over.value === index }]"
+                  v-bind="reorder.dragProps(index)"
+                >
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 6px">
+                      <button
+                        type="button"
+                        class="cms-button cms-button--ghost cms-button--icon"
+                        data-action="toggle-expand"
+                        :title="expandedBlocks[block.id] ? t('collapseBlock') : t('expandBlock')"
+                        :aria-expanded="Boolean(expandedBlocks[block.id])"
+                        @click="toggleExpand(block.id)"
+                      >
+                        <CmsIcon :name="expandedBlocks[block.id] ? 'chevron-down' : 'chevron-right'" :size="14" />
+                      </button>
+                      <span class="cms-drag-handle" aria-hidden="true"><CmsIcon name="grip" :size="14" /></span>
+                      <span class="cms-muted">{{ index + 1 }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="cms-block-title cms-block-card__title">{{ pickText(block.label, uiLocale) }}</div>
+                    <div class="cms-block-subtitle">
+                      <span>{{ blockTypeLabel(block.blockType) }}</span>
+                      <span>·</span>
+                      <code class="cms-code-pill">{{ block.blockKey }}</code>
+                      <span>·</span>
+                      <span>{{ block.contents.length }} {{ t('itemsSuffix') }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px">
+                      <span :class="['cms-status', block.isVisible ? 'cms-status--visible' : 'cms-status--hidden']">
+                        {{ block.isVisible ? t('visible') : t('hidden') }}
+                      </span>
+                      <span v-if="block.isFeatured" class="cms-badge cms-badge--featured">{{ t('featured') }}</span>
+                    </div>
+                  </td>
+                  <td class="cms-table__actions">
+                    <div class="cms-table__actions-inner">
+                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="move-up" :disabled="index === 0" :aria-label="t('moveUp')" :title="t('moveUp')" @click="reorder.moveUp(index)">
+                        <CmsIcon name="arrow-up" :size="14" />
+                      </button>
+                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="move-down" :disabled="index === page.blocks.length - 1" :aria-label="t('moveDown')" :title="t('moveDown')" @click="reorder.moveDown(index, page.blocks.length)">
+                        <CmsIcon name="arrow-down" :size="14" />
+                      </button>
+                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="toggle-visible" :aria-pressed="block.isVisible" :title="block.isVisible ? t('hidden') : t('visible')" @click="toggle(block, 'isVisible')">
+                        <CmsIcon :name="block.isVisible ? 'eye' : 'eye-off'" :size="14" />
+                      </button>
+                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="toggle-featured" :aria-pressed="block.isFeatured" :title="t('featured')" @click="toggle(block, 'isFeatured')">
+                        <CmsIcon :name="block.isFeatured ? 'star-filled' : 'star'" :size="14" />
+                      </button>
+                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="edit-block" :title="t('edit')" :aria-label="t('edit')" @click="blockDialog = { block }">
+                        <CmsIcon name="edit" :size="14" />
+                      </button>
+                      <button type="button" class="cms-button cms-button--danger cms-button--icon" data-action="delete-block" :title="t('delete')" :aria-label="t('delete')" @click="removeBlock(block)">
+                        <CmsIcon name="delete" :size="14" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr v-if="expandedBlocks[block.id]">
+                  <td colspan="4" class="cms-subtable-cell">
+                    <CmsContentList :block="block" :registry="registry" @changed="setContents(block, $event)" />
+                  </td>
+                </tr>
+              </template>
+              <tr v-if="!page.blocks.length">
+                <td colspan="4" class="cms-muted" style="text-align: center; padding: 20px">{{ t('empty') }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+
+      <div v-else-if="activeTab === 'seo'" class="cms-seo-grid">
+        <div class="cms-seo-main">
+          <div class="cms-card cms-form">
+            <div class="cms-toolbar" style="border-bottom: 1px solid var(--cms-color-border); padding-bottom: 10px">
+              <span style="font-weight: 700; font-size: 12px; letter-spacing: 0.05em">{{ t('seoProperties') }}</span>
+              <span class="cms-toolbar__spacer" />
+              <div class="cms-locale-switch" role="group" :aria-label="t('seoLocaleLabel')">
+                <button
+                  v-for="locale in locales"
+                  :key="locale"
+                  type="button"
+                  :class="['cms-locale-switch__btn', { 'cms-locale-switch__btn--active': seoLocale === locale }]"
+                  @click="seoLocale = locale"
+                >
+                  {{ locale.toUpperCase() }}
+                </button>
+              </div>
+            </div>
+
+            <div class="cms-grid-2">
+              <div class="cms-field">
+                <label class="cms-field__label">{{ t('seoMainKeyword') }}</label>
+                <input
+                  v-model="seoMainKeyword"
+                  data-test="page-seo-main-keyword"
+                  type="text"
+                  class="cms-input"
+                  :placeholder="t('seoMainKeywordPlaceholder')"
+                />
+              </div>
+              <div class="cms-field">
+                <label class="cms-field__label">{{ t('seoSecondaryKeyword') }}</label>
+                <input
+                  v-model="seoSecondaryKeyword"
+                  data-test="page-seo-secondary-keyword"
+                  type="text"
+                  class="cms-input"
+                  :placeholder="t('seoSecondaryKeywordPlaceholder')"
+                />
+              </div>
+            </div>
+
+            <div class="cms-field">
+              <label class="cms-field__label">{{ t('seoSiteBaseUrl') }}</label>
+              <input
+                v-model="seoBaseUrl"
+                type="text"
+                class="cms-input cms-input--mono"
+                :placeholder="t('seoSiteBaseUrlPlaceholder')"
+              />
+            </div>
+
+            <p class="cms-muted" style="margin: 0">{{ t('seoPageHint') }}</p>
+
+            <div class="cms-fieldset">
+              <div class="cms-field">
+                <span class="cms-field__label">{{ t('title') }} ({{ pageSeoInput.title.length }} {{ t('seoCharsUnit') }})</span>
+                <span>{{ pageSeoInput.title || '—' }}</span>
+              </div>
+              <div class="cms-field">
+                <span class="cms-field__label">{{ t('metaDescription') }}</span>
+                <span class="cms-muted">{{ pageSeoInput.meta || '—' }}</span>
+              </div>
+              <div class="cms-field">
+                <span class="cms-field__label">{{ t('seoUrlSlug') }}</span>
+                <code class="cms-code-pill" style="width: fit-content">{{ pageSeoInput.url }}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cms-seo-sticky">
+          <CmsSeoScorePanel :result="pageSeoResult" :default-expanded="true" />
+        </div>
+      </div>
+
+      <CmsAuditLogPanel v-else-if="activeTab === 'history'" :page-id="page.id" />
     </div>
 
-    <ol class="cms-block-list">
-      <li
-        v-for="(block, index) in page.blocks"
-        :key="block.id"
-        :class="['cms-block-card', { 'cms-block-card--hidden': !block.isVisible, 'cms-drop-target': reorder.over.value === index }]"
-        v-bind="reorder.dragProps(index)"
-      >
-        <header class="cms-block-card__header">
-          <span class="cms-drag-handle" aria-hidden="true">⋮⋮</span>
-          <strong class="cms-block-card__title">{{ pickText(block.label, uiLocale) }}</strong>
-          <span class="cms-badge">{{ blockTypeLabel(block.blockType) }}</span>
-          <code class="cms-muted">{{ block.blockKey }}</code>
-          <span class="cms-toolbar__spacer" />
-          <button type="button" class="cms-button cms-button--ghost" data-action="move-up" :disabled="index === 0" :aria-label="t('moveUp')" @click="reorder.moveUp(index)">↑</button>
-          <button type="button" class="cms-button cms-button--ghost" data-action="move-down" :disabled="index === page.blocks.length - 1" :aria-label="t('moveDown')" @click="reorder.moveDown(index, page.blocks.length)">↓</button>
-          <button type="button" class="cms-button cms-button--ghost" data-action="toggle-visible" :aria-pressed="block.isVisible" @click="toggle(block, 'isVisible')">
-            {{ block.isVisible ? t('visible') : t('hidden') }}
-          </button>
-          <button type="button" class="cms-button cms-button--ghost" data-action="toggle-featured" :aria-pressed="block.isFeatured" @click="toggle(block, 'isFeatured')">
-            {{ block.isFeatured ? '★' : '☆' }} {{ t('featured') }}
-          </button>
-          <button type="button" class="cms-button cms-button--ghost" data-action="edit-block" @click="blockDialog = { block }">{{ t('edit') }}</button>
-          <button type="button" class="cms-button cms-button--danger" data-action="delete-block" @click="removeBlock(block)">{{ t('delete') }}</button>
-        </header>
-        <CmsContentList :block="block" :registry="registry" @changed="setContents(block, $event)" />
-      </li>
-    </ol>
-
-    <CmsAuditLogPanel v-if="showHistory" :page-id="page.id" />
     <CmsBlockDialog v-if="blockDialog" :page-id="page.id" :block="blockDialog.block" @saved="onBlockSaved" @close="blockDialog = null" />
   </section>
   <section v-else class="cms-page-editor">

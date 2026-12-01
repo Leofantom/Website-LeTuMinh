@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { Paged } from '../api/cms-admin-api'
 import { useCmsAdmin } from '../plugin'
 import CmsErrorBox from './CmsErrorBox.vue'
+import CmsIcon from './CmsIcon.vue'
 
 const props = withDefaults(defineProps<{ pageSize?: number }>(), { pageSize: 20 })
 const emit = defineEmits<{ open: [pageId: string] }>()
@@ -88,63 +89,91 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString(uiLocale)
 
 <template>
   <section class="cms-page-list">
-    <header class="cms-toolbar">
-      <h2>{{ t('pages') }}</h2>
-      <button v-if="isDynamic" type="button" class="cms-button cms-button--primary" data-action="create" @click="showCreate = !showCreate">
-        + {{ t('createPage') }}
-      </button>
-    </header>
+    <div class="cms-card-shell">
+      <header class="cms-toolbar">
+        <h2>{{ t('pages') }}</h2>
+        <span class="cms-toolbar__spacer" />
+        <button v-if="isDynamic" type="button" class="cms-button cms-button--primary" data-action="create" @click="showCreate = !showCreate">
+          <CmsIcon name="plus" :size="14" />
+          <span>{{ t('createPage') }}</span>
+        </button>
+      </header>
 
-    <form v-if="showCreate && isDynamic" class="cms-page-create cms-form" @submit.prevent="create">
-      <input v-model="newPage.title" class="cms-input" name="title" :placeholder="t('title')" required maxlength="450" />
-      <input v-model="newPage.slug" class="cms-input" name="slug" :placeholder="t('slugHint')" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
-      <button type="submit" class="cms-button cms-button--primary">{{ t('save') }}</button>
-    </form>
+      <form v-if="showCreate && isDynamic" class="cms-page-create cms-card cms-form" @submit.prevent="create">
+        <div class="cms-grid-2">
+          <div class="cms-field">
+            <label class="cms-field__label">{{ t('title') }}<span class="cms-required">*</span></label>
+            <input v-model="newPage.title" class="cms-input" name="title" :placeholder="t('title')" required maxlength="450" />
+          </div>
+          <div class="cms-field">
+            <label class="cms-field__label">{{ t('slug') }}</label>
+            <input v-model="newPage.slug" class="cms-input cms-input--mono" name="slug" :placeholder="t('slugHint')" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+          </div>
+        </div>
+        <div class="cms-form__actions">
+          <button type="button" class="cms-button cms-button--secondary" @click="showCreate = false">{{ t('cancel') }}</button>
+          <button type="submit" class="cms-button cms-button--primary">{{ t('save') }}</button>
+        </div>
+      </form>
 
-    <form class="cms-page-list__filters cms-toolbar" @submit.prevent="applySearch">
-      <input v-model="search" class="cms-input" type="search" :placeholder="t('search')" />
-      <select v-model="status" class="cms-input" name="status">
-        <option value="">{{ t('allStatuses') }}</option>
-        <option v-for="s in ['draft', 'published', 'archived']" :key="s" :value="s">{{ t(`status_${s}`) }}</option>
-      </select>
-    </form>
+      <form class="cms-page-list__filters cms-toolbar" @submit.prevent="applySearch">
+        <input v-model="search" class="cms-input" type="search" :placeholder="t('search')" />
+        <select v-model="status" class="cms-input" name="status">
+          <option value="">{{ t('allStatuses') }}</option>
+          <option v-for="s in ['draft', 'published', 'archived']" :key="s" :value="s">{{ t(`status_${s}`) }}</option>
+        </select>
+        <button type="submit" class="cms-button cms-button--secondary">
+          <CmsIcon name="search" :size="14" />
+          <span>{{ t('search') }}</span>
+        </button>
+      </form>
 
-    <CmsErrorBox :error="error" />
-    <p v-if="loading" class="cms-muted">{{ t('loading') }}</p>
+      <CmsErrorBox :error="error" />
+      <p v-if="loading" class="cms-muted" style="margin: 0">{{ t('loading') }}</p>
 
-    <table v-if="result" class="cms-table">
-      <thead>
-        <tr>
-          <th>{{ t('title') }}</th>
-          <th>Slug</th>
-          <th>{{ t('status') }}</th>
-          <th>{{ t('blocks') }}</th>
-          <th>{{ t('updatedAt') }}</th>
-          <th>{{ t('actions') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in result.items" :key="item.id">
-          <td>{{ pickText(item.title, uiLocale) }}</td>
-          <td><code>{{ item.slug }}</code></td>
-          <td><span :class="['cms-status', `cms-status--${item.status}`]">{{ t(`status_${item.status}`) }}</span></td>
-          <td>{{ item.blockCount }}</td>
-          <td>{{ formatDate(item.updatedAt) }}</td>
-          <td class="cms-table__actions">
-            <button type="button" class="cms-button cms-button--secondary" data-action="open" @click="emit('open', item.id)">{{ t('open') }}</button>
-            <button v-if="isDynamic" type="button" class="cms-button cms-button--danger" data-action="delete" @click="remove(item)">{{ t('delete') }}</button>
-          </td>
-        </tr>
-        <tr v-if="!result.items.length">
-          <td colspan="6" class="cms-muted">{{ t('empty') }}</td>
-        </tr>
-      </tbody>
-    </table>
+      <div v-if="result" class="cms-table-wrap">
+        <table class="cms-table">
+          <thead>
+            <tr>
+              <th>{{ t('title') }}</th>
+              <th>Slug</th>
+              <th>{{ t('status') }}</th>
+              <th>{{ t('blocks') }}</th>
+              <th>{{ t('updatedAt') }}</th>
+              <th style="text-align: right">{{ t('actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in result.items" :key="item.id">
+              <td style="font-weight: 600">{{ pickText(item.title, uiLocale) }}</td>
+              <td><code class="cms-code-pill">{{ item.slug }}</code></td>
+              <td><span :class="['cms-status', `cms-status--${item.status}`]">{{ t(`status_${item.status}`) }}</span></td>
+              <td>{{ item.blockCount }}</td>
+              <td class="cms-muted">{{ formatDate(item.updatedAt) }}</td>
+              <td class="cms-table__actions">
+                <div class="cms-table__actions-inner">
+                  <button type="button" class="cms-button cms-button--secondary" data-action="open" @click="emit('open', item.id)">
+                    <CmsIcon name="edit" :size="14" />
+                    <span>{{ t('open') }}</span>
+                  </button>
+                  <button v-if="isDynamic" type="button" class="cms-button cms-button--danger cms-button--icon" :title="t('delete')" :aria-label="t('delete')" data-action="delete" @click="remove(item)">
+                    <CmsIcon name="delete" :size="14" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!result.items.length">
+              <td colspan="6" class="cms-muted" style="text-align: center; padding: 20px">{{ t('empty') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <nav v-if="result && result.pagination.totalPages > 1" class="cms-pagination">
-      <button type="button" class="cms-button cms-button--ghost" :disabled="!result.pagination.hasPrevPage" @click="goTo(page - 1)">{{ t('prev') }}</button>
-      <span>{{ result.pagination.page }} / {{ result.pagination.totalPages }}</span>
-      <button type="button" class="cms-button cms-button--ghost" :disabled="!result.pagination.hasNextPage" @click="goTo(page + 1)">{{ t('next') }}</button>
-    </nav>
+      <nav v-if="result && result.pagination.totalPages > 1" class="cms-pagination">
+        <button type="button" class="cms-button cms-button--ghost" :disabled="!result.pagination.hasPrevPage" @click="goTo(page - 1)">{{ t('prev') }}</button>
+        <span>{{ result.pagination.page }} / {{ result.pagination.totalPages }}</span>
+        <button type="button" class="cms-button cms-button--ghost" :disabled="!result.pagination.hasNextPage" @click="goTo(page + 1)">{{ t('next') }}</button>
+      </nav>
+    </div>
   </section>
 </template>

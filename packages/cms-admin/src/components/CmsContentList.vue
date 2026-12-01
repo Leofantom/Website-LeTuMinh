@@ -5,6 +5,7 @@ import { moveItem, useReorder } from '../composables/useReorder'
 import { useCmsAdmin } from '../plugin'
 import CmsContentDialog from './CmsContentDialog.vue'
 import CmsErrorBox from './CmsErrorBox.vue'
+import CmsIcon from './CmsIcon.vue'
 
 const props = defineProps<{ block: CmsBlockDto; registry: CmsRegistryDto | null }>()
 const emit = defineEmits<{ changed: [contents: CmsContentDto[]] }>()
@@ -63,27 +64,60 @@ const remove = async (content: CmsContentDto) => {
 
 <template>
   <div class="cms-content-list">
-    <p v-if="!block.contents.length" class="cms-muted">{{ t('noContents') }}</p>
-    <ol v-else class="cms-content-list__items">
-      <li
-        v-for="(content, index) in block.contents"
-        :key="content.id"
-        :class="['cms-content-item', { 'cms-drop-target': reorder.over.value === index }]"
-        v-bind="reorder.dragProps(index)"
-      >
-        <span class="cms-drag-handle" aria-hidden="true">⋮⋮</span>
-        <span class="cms-badge">{{ typeLabel(content.contentType) }}</span>
-        <span class="cms-content-item__summary">{{ summary(content.content) }}</span>
-        <span class="cms-content-item__actions">
-          <button type="button" class="cms-button cms-button--ghost" :disabled="index === 0" :aria-label="t('moveUp')" @click="reorder.moveUp(index)">↑</button>
-          <button type="button" class="cms-button cms-button--ghost" :disabled="index === block.contents.length - 1" :aria-label="t('moveDown')" @click="reorder.moveDown(index, block.contents.length)">↓</button>
-          <button type="button" class="cms-button cms-button--ghost" data-action="edit-content" @click="editing = content">{{ t('edit') }}</button>
-          <button type="button" class="cms-button cms-button--danger" data-action="delete-content" @click="remove(content)">{{ t('delete') }}</button>
-        </span>
-      </li>
-    </ol>
-    <button type="button" class="cms-button cms-button--secondary" data-action="add-content" @click="creating = true">+ {{ t('addContent') }}</button>
-    <CmsErrorBox :error="error" />
+    <div class="cms-subtable-wrap">
+      <table class="cms-subtable">
+        <thead>
+          <tr>
+            <th style="width: 32px"></th>
+            <th style="width: 170px">{{ t('contentType') }}</th>
+            <th>{{ t('contentCol') }}</th>
+            <th style="width: 150px; text-align: right">{{ t('editCol') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(content, index) in block.contents"
+            :key="content.id"
+            :class="['cms-content-item-row', { 'cms-drop-target': reorder.over.value === index }]"
+            v-bind="reorder.dragProps(index)"
+          >
+            <td>
+              <span class="cms-drag-handle" aria-hidden="true"><CmsIcon name="grip" :size="14" /></span>
+            </td>
+            <td><span class="cms-badge">{{ typeLabel(content.contentType) }}</span></td>
+            <td class="cms-content-summary">{{ summary(content.content) || '—' }}</td>
+            <td class="cms-table__actions">
+              <div class="cms-table__actions-inner">
+                <button type="button" class="cms-button cms-button--ghost cms-button--icon" :disabled="index === 0" :aria-label="t('moveUp')" :title="t('moveUp')" @click="reorder.moveUp(index)">
+                  <CmsIcon name="arrow-up" :size="13" />
+                </button>
+                <button type="button" class="cms-button cms-button--ghost cms-button--icon" :disabled="index === block.contents.length - 1" :aria-label="t('moveDown')" :title="t('moveDown')" @click="reorder.moveDown(index, block.contents.length)">
+                  <CmsIcon name="arrow-down" :size="13" />
+                </button>
+                <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="edit-content" :title="t('edit')" :aria-label="t('edit')" @click="editing = content">
+                  <CmsIcon name="edit" :size="14" />
+                </button>
+                <button type="button" class="cms-button cms-button--danger cms-button--icon" data-action="delete-content" :title="t('delete')" :aria-label="t('delete')" @click="remove(content)">
+                  <CmsIcon name="delete" :size="14" />
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="!block.contents.length">
+            <td colspan="4" class="cms-muted" style="text-align: center; padding: 14px">{{ t('noContents') }}</td>
+          </tr>
+          <tr>
+            <td colspan="4" style="padding: 6px 10px">
+              <button type="button" class="cms-button cms-button--ghost cms-add-inline-btn" data-action="add-content" @click="creating = true">
+                <CmsIcon name="plus" :size="14" />
+                <span>{{ t('addContent') }}</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <CmsErrorBox :error="error" style="margin-top: 8px" />
     <CmsContentDialog v-if="editing || creating" :block="block" :content="editing" @saved="onSaved" @close="editing = null; creating = false" />
   </div>
 </template>

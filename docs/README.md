@@ -16,6 +16,7 @@ Tài liệu thiết kế, kế hoạch và báo cáo của Mini Product CMS v1. 
 | 6 | [Database](06-Database/DB-Mini-Product-CMS.md) | 4 bảng, index, tương thích với schema Musica |
 | 7 | [Testing Spec](08-Testing/Testing-Spec-Mini-Product-CMS.md) | Chiến lược và danh sách ca kiểm thử |
 | 8 | [Backlog](13-Backlogs/Backlog-Mini-Product-CMS.md) | Việc còn tồn đọng, kế hoạch v2 |
+| 9 | [Spec CheckSeo & UI Musica](07-Superpowers/Specs/2026-12-01-mini-product-cms-checkseo-musica-ui-master-spec.md) | Đặc tả tích hợp CheckSeo 13 tiêu chí & đồng bộ giao diện CMS chuẩn Musica |
 
 ## Quá trình làm
 

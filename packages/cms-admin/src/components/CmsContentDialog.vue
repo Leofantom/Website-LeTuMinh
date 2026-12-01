@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { pickText, type CmsBlockDto, type CmsContentDto, type CmsRegistryDto } from '@mini-cms/contracts'
-import { computed, onMounted, ref, toRaw } from 'vue'
+import { computed, onMounted, provide, ref, toRaw } from 'vue'
+import { CMS_ACTIVE_LOCALE_KEY } from '../locale-context'
 import { useCmsAdmin } from '../plugin'
 import { defaultFor, type JsonSchema } from '../schema/json-schema'
 import CmsDialog from './CmsDialog.vue'
@@ -17,9 +18,14 @@ const { api, editors, t, uiLocale, loadRegistry } = useCmsAdmin()
 const registry = ref<CmsRegistryDto | null>(null)
 const selectedType = ref(props.content?.contentType ?? props.contentType ?? '')
 // Props usually come from reactive state (a Proxy), which structuredClone rejects → clone the raw object.
-const model = ref<Record<string, unknown>>(props.content ? structuredClone(toRaw(props.content).content) : {})
+const initialSnapshot = props.content ? structuredClone(toRaw(props.content).content) : {}
+const model = ref<Record<string, unknown>>(structuredClone(initialSnapshot))
 const saving = ref(false)
 const error = ref<unknown>(null)
+
+const locales = computed(() => registry.value?.locales ?? ['vi'])
+const activeLocale = ref(uiLocale)
+provide(CMS_ACTIVE_LOCALE_KEY, activeLocale)
 
 const allowedTypes = computed(() => {
   const block = registry.value?.blockTypes.find((b) => b.type === props.block.blockType)
@@ -31,6 +37,7 @@ const mediaPreset = computed(() => {
   const presets = Object.keys(registry.value?.mediaPresets ?? {})
   return presets.includes('content') ? 'content' : (presets[0] ?? 'content')
 })
+const isDirty = computed(() => (props.content ? JSON.stringify(model.value) !== JSON.stringify(initialSnapshot) : true))
 
 const resetModel = () => {
   if (props.content || !typeDef.value || !registry.value) return
@@ -40,6 +47,9 @@ const resetModel = () => {
 onMounted(async () => {
   try {
     registry.value = await loadRegistry()
+    if (!registry.value.locales.includes(activeLocale.value)) {
+      activeLocale.value = registry.value.defaultLocale ?? registry.value.locales[0] ?? 'vi'
+    }
     if (!selectedType.value) selectedType.value = allowedTypes.value[0]?.type ?? ''
     resetModel()
   } catch (e) {
@@ -69,7 +79,13 @@ const save = async () => {
 </script>
 
 <template>
-  <CmsDialog :title="content ? t('edit') : t('addContent')" @close="emit('close')">
+  <CmsDialog
+    :title="content ? t('edit') : t('addContent')"
+    :locales="locales"
+    :active-locale="activeLocale"
+    @update:active-locale="activeLocale = $event"
+    @close="emit('close')"
+  >
     <form class="cms-form" @submit.prevent="save">
       <div v-if="!content" class="cms-field">
         <label class="cms-field__label">{{ t('contentType') }}</label>
@@ -93,7 +109,8 @@ const save = async () => {
 
       <CmsErrorBox :error="error" />
       <footer class="cms-form__actions">
-        <button type="button" class="cms-button cms-button--ghost" @click="emit('close')">{{ t('cancel') }}</button>
+        <span v-if="content && isDirty" class="cms-unsaved">{{ t('unsavedChanges') }}</span>
+        <button type="button" class="cms-button cms-button--secondary" @click="emit('close')">{{ t('close') }}</button>
         <button type="submit" class="cms-button cms-button--primary" :disabled="saving || !selectedType">{{ t('save') }}</button>
       </footer>
     </form>

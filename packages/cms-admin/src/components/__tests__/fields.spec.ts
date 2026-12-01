@@ -1,8 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { CMS_ACTIVE_LOCALE_KEY } from '../../locale-context'
 import CmsIconPicker from '../CmsIconPicker.vue'
 import CmsImageField from '../CmsImageField.vue'
 import CmsLocalizedInput from '../CmsLocalizedInput.vue'
+import CmsLocalizedRichText from '../CmsLocalizedRichText.vue'
 import CmsSchemaForm from '../CmsSchemaForm.vue'
 import { fakeApi, pluginWith, registryFixture } from '../../__tests__/helpers'
 
@@ -123,5 +126,34 @@ describe('CmsSchemaForm', () => {
     expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ rating: 4 })
     await w.find('[data-field="featured"] input[type="checkbox"]').setValue(true)
     expect(w.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({ featured: true })
+  })
+})
+
+describe('Musica UI Parity (Locale sync & Fullscreen RichText)', () => {
+  it('UI-05: CmsLocalizedInput đồng bộ theo CMS_ACTIVE_LOCALE_KEY khi nằm trong dialog', async () => {
+    const sharedLocale = ref('vi')
+    const w = mount(CmsLocalizedInput, {
+      props: { modelValue: { vi: 'Xin chào', en: 'Hello' }, locales: ['vi', 'en'] },
+      global: { provide: { [CMS_ACTIVE_LOCALE_KEY as symbol]: sharedLocale } },
+    })
+    expect(w.findAll('[role="tab"]')).toHaveLength(0)
+    expect((w.find('input').element as HTMLInputElement).value).toBe('Xin chào')
+    sharedLocale.value = 'en'
+    await w.vm.$nextTick()
+    expect((w.find('input').element as HTMLInputElement).value).toBe('Hello')
+  })
+
+  it('UI-06: CmsLocalizedRichText hỗ trợ phóng to toàn màn hình và nhấn Escape để thu nhỏ', async () => {
+    const w = mount(CmsLocalizedRichText, {
+      props: { modelValue: { vi: '<p>A</p>', en: '<p>B</p>' }, locales: ['vi', 'en'] },
+      global: { plugins: [pluginWith(fakeApi())] },
+    })
+    expect(w.find('.cms-richtext-box--expanded').exists()).toBe(false)
+    await w.find('[data-action="expand-richtext"]').trigger('click')
+    expect(w.find('.cms-richtext-box--expanded').exists()).toBe(true)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await w.vm.$nextTick()
+    expect(w.find('.cms-richtext-box--expanded').exists()).toBe(false)
+    w.unmount()
   })
 })

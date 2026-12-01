@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
+import { CMS_ACTIVE_LOCALE_KEY } from '../locale-context'
 
 const props = withDefaults(
   defineProps<{
@@ -15,7 +16,19 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ 'update:modelValue': [value: Record<string, string>] }>()
 
-const active = ref(props.locales[0] ?? '')
+const injectedLocale = inject(CMS_ACTIVE_LOCALE_KEY, null)
+const localActive = ref(props.locales[0] ?? '')
+const active = computed({
+  get: () => {
+    const candidate = injectedLocale?.value ?? localActive.value
+    return props.locales.includes(candidate) ? candidate : (props.locales[0] ?? '')
+  },
+  set: (value: string) => {
+    if (injectedLocale) injectedLocale.value = value
+    else localActive.value = value
+  },
+})
+
 const current = computed(() => props.modelValue?.[active.value] ?? '')
 
 const update = (value: string) => {
@@ -29,7 +42,7 @@ const isMissing = (locale: string) => props.required && !(props.modelValue?.[loc
 
 <template>
   <div class="cms-localized-input">
-    <div class="cms-tabs" role="tablist">
+    <div v-if="!injectedLocale" class="cms-tabs" role="tablist">
       <button
         v-for="locale in locales"
         :key="locale"
@@ -64,6 +77,9 @@ const isMissing = (locale: string) => props.required && !(props.modelValue?.[loc
       :lang="active"
       @input="onInput"
     />
-    <small v-if="maxLength" class="cms-counter">{{ current.length }}/{{ maxLength }}</small>
+    <div v-if="maxLength || injectedLocale" class="cms-field__header">
+      <span v-if="injectedLocale" class="cms-muted">{{ active.toUpperCase() }}</span>
+      <small v-if="maxLength" class="cms-counter" style="margin-left: auto">{{ current.length }}/{{ maxLength }}</small>
+    </div>
   </div>
 </template>

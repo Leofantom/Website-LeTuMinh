@@ -13,7 +13,7 @@ refs:
 | # | Hạng mục | Pha | Ghi chú |
 |---|---|---|---|
 | 1 | Musica chuyển sang dùng `@mini-cms/*` (adapter auth/storage Musica, registry chứa loại riêng `ticket_box`, `payment_badge`, `audience_card`, `footer_*`, `partner_logo`, `social_link`) | v2 | Đối chiếu FE Musica với các mã lỗi gộp vào `CMS_INTERNAL_ERROR`; chạy `check-compat` với schema Musica thật |
-| 2 | Blog engine (category phân cấp, tag, SEO checker, scheduled publish, view count, sitemap) | v2 | Nguồn: `musica-api/src/modules/cms/services/blog-*` |
+| 2 | Blog engine (category phân cấp, tag, scheduled publish, view count, sitemap) — phần SEO checker 13 tiêu chí đã tích hợp ở v1.1 | v2 | Nguồn: `musica-api/src/modules/cms/services/blog-*` |
 | 3 | Taxonomy chung thay `CmsPrivacyCategory` + `CmsGuideCategory` (1 bảng có `scope`) | v2 | Cần migrate dữ liệu Musica |
 | 4 | Publish package lên registry riêng (GitHub Packages / Verdaccio), semver, changelog | v2 | |
 | 5 | Lịch đăng trang (scheduled publish) | v2 | |

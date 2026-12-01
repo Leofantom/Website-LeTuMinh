@@ -17,9 +17,10 @@ describe('playground routes', () => {
     expect(await resolveAfterPush('/khong-ton-tai/abc')).toBe('/admin/pages')
   })
 
-  it('keeps existing routes', async () => {
+  it('keeps existing routes and adds /admin/seo-checker', async () => {
     expect(await resolveAfterPush('/')).toBe('/admin/pages')
     expect(await resolveAfterPush('/admin/pages/abc')).toBe('/admin/pages/abc')
+    expect(await resolveAfterPush('/admin/seo-checker')).toBe('/admin/seo-checker')
     expect(await resolveAfterPush('/p/trang-chu')).toBe('/p/trang-chu')
   })
 })

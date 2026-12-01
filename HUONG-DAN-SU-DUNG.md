@@ -51,7 +51,7 @@ CMS_mini/
 | Website hiển thị (Vue/Nuxt, hoặc framework bất kỳ chỉ cần client) | `@mini-cms/sdk` |
 | Cả ba (dùng chung kiểu dữ liệu) | `@mini-cms/contracts` |
 
-**Yêu cầu:** Node ≥ 20, pnpm ≥ 9, PostgreSQL ≥ 13, NestJS 11, Prisma ≥ 5.22, Vue 3.5.
+**Yêu cầu:** Node ≥ 20, pnpm ≥ 9, PostgreSQL ≥ 13, NestJS 11, Prisma ≥ 5.22, Vue 3.5, Zod ≥ 4.1.
 
 **Mô hình dữ liệu:**
 
@@ -313,17 +313,37 @@ app.use(
 
 | Component | Chức năng |
 |---|---|
-| `CmsPageList` | Danh sách trang: tìm kiếm, lọc trạng thái, phân trang, tạo/xoá (tự ẩn khi mode `fixed`) |
-| `CmsPageEditor` | Thông tin trang và SEO, danh sách khối (kéo thả, nút lên/xuống, ẩn/hiện, nổi bật), nội dung từng khối, xuất bản / huỷ xuất bản / lưu trữ, xem trước, lịch sử |
-| `CmsBlockDialog`, `CmsContentDialog`, `CmsContentList` | Dùng riêng lẻ nếu muốn tự dựng màn hình |
+| `CmsPageList` | Danh sách trang (card chuẩn Musica): tìm kiếm, lọc trạng thái, phân trang, tạo/xoá (tự ẩn khi mode `fixed`) |
+| `CmsPageEditor` | Cấu trúc trang chuẩn Musica: thông tin trang và SEO, bảng khối có dòng mở rộng nội dung (kéo thả, lên/xuống, ẩn/hiện, nổi bật), tab **Kiểm tra SEO** realtime 13 tiêu chí, xuất bản / huỷ xuất bản / lưu trữ, xem trước, lịch sử |
+| `CmsSeoChecker` | Công cụ **Kiểm tra SEO (Sandbox)** 13 tiêu chí CheckSeoVn độc lập (nhập từ khoá, tiêu đề, meta, URL, rich text TinyMCE) |
+| `CmsSeoScorePanel` | Panel hiển thị điểm SEO 0–10, nhận xét cảm xúc, danh sách đánh giá chi tiết 3 nhóm và thống kê |
+| `CmsBlockDialog`, `CmsContentDialog`, `CmsContentList` | Dùng riêng lẻ nếu muốn tự dựng màn hình (dialog có bộ chuyển `[VI] [EN]` ở header đồng bộ toàn bộ field bên trong) |
 | `CmsSchemaForm` | Form tự sinh từ schema của loại nội dung |
-| `CmsLocalizedInput`, `CmsLocalizedRichText`, `CmsRichTextEditor`, `CmsImageField`, `CmsIconPicker`, `CmsAuditLogPanel` | Field và panel dùng lại |
+| `CmsLocalizedInput`, `CmsLocalizedRichText`, `CmsRichTextEditor`, `CmsImageField`, `CmsIconPicker`, `CmsAuditLogPanel` | Field và panel dùng lại (`CmsLocalizedRichText` có nút phóng to toàn màn hình / `Esc`) |
 
-**Đổi giao diện:** package không phụ thuộc UI kit. Ghi đè biến CSS `--cms-*` cho khớp design system của dự án:
+**Kiểm tra SEO thuần (dùng được ở cả JS/Node qua `@mini-cms/contracts` hoặc `@mini-cms/admin`):**
+
+```ts
+import { extractPageSeoInput, scoreSeo } from '@mini-cms/contracts'
+
+const result = scoreSeo({
+  mainKeyword: 'hợp đồng điện tử',
+  secondaryKeyword: 'chữ ký số',
+  title: 'Hợp đồng điện tử là gì? Hướng dẫn ký kết an toàn',
+  meta: 'Mô tả SEO chuẩn 30 đến 50 từ...',
+  url: 'https://example.com/hop-dong-dien-tu',
+  contentHtml: '<h1>...</h1><p>...</p>',
+})
+// Hoặc trích trực tiếp từ CmsPageDto:
+const pageResult = scoreSeo(extractPageSeoInput(page, { locale: 'vi', mainKeyword: 'hợp đồng điện tử', baseUrl: 'https://example.com' }))
+```
+
+**Đổi giao diện:** package không phụ thuộc UI kit, mặc định dùng bảng màu và style chuẩn hệ thống CMS Musica (Murisa Design System). Có thể ghi đè biến CSS `--cms-*` cho khớp design system của dự án:
 
 ```css
 :root {
   --cms-color-primary: #7c3aed;
+  --cms-gradient-primary: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
   --cms-radius: 10px;
   --cms-font-family: 'Inter', sans-serif;
 }
@@ -424,10 +444,20 @@ Các helper `t` dùng trong `schema` (tự áp theo `locales` của dự án):
 | `t.icon()` | Icon theo cấu hình `iconKeys` |
 | `safeHref()` / `optionalSafeHref()` (import từ contracts) | Link, chặn `javascript:`, `data:`, `vbscript:` |
 
-**Có sẵn trong lõi:**
+**Có sẵn trong lõi & cấu trúc JSON từng loại:**
 
 - Khối: `hero_banner`, `rich_text_section`, `card_list`, `faq_list`, `cta_banner`, `article`.
-- Nội dung: `heading`, `rich_text`, `image`, `cta_button`, `faq_item`, `step_card`, `stat`, `tag_list`, `hero_title`, `section_intro`.
+- Nội dung (mỗi field text là `{ vi, en, ... }` theo `locales`):
+  - `heading`: `{ text }`
+  - `rich_text`: `{ html }`
+  - `image`: `{ key, alt? }` (API public thêm `url`)
+  - `cta_button`: `{ label, href }`
+  - `faq_item`: `{ question, answer }` (`answer` là HTML)
+  - `step_card`: `{ title, description, icon? }`
+  - `stat`: `{ value: string, label }`
+  - `tag_list`: `{ items: LocalizedText[] }`
+  - `hero_title`: `{ line1, highlight, line2 }`
+  - `section_intro`: `{ eyebrow?, title, titleEmphasis?, description }`
 
 ### 4.2 Editor riêng trong trang quản trị
 
@@ -519,9 +549,9 @@ Luồng upload: trình duyệt gọi `presign` → **PUT thẳng file lên bucke
 
 ### 5.3 Cache (`CmsCacheAdapter`), tuỳ chọn
 
-- Mặc định `MemoryCacheAdapter`, phù hợp chạy **một** instance.
-- Chạy **nhiều** instance thì dùng `RedisCacheAdapter(redisClient)` (tương thích `ioredis`) để khi sửa nội dung, cache ở mọi instance cùng bị xoá.
-- `NoopCacheAdapter` để tắt cache.
+- Mặc định `MemoryCacheAdapter` (`@mini-cms/core/cache/memory`), phù hợp chạy **một** instance.
+- Chạy **nhiều** instance thì dùng `RedisCacheAdapter(redisClient)` (`@mini-cms/core/cache/redis`, tương thích `ioredis`) để khi sửa nội dung, cache ở mọi instance cùng bị xoá.
+- `NoopCacheAdapter` (`@mini-cms/core/cache/memory`) để tắt cache.
 - Lỗi cache không bao giờ làm hỏng request: hệ thống ghi cảnh báo và đọc thẳng từ DB.
 
 ### 5.4 Xử lý ảnh (`CmsImageProcessor`), tuỳ chọn

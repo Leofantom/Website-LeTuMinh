@@ -139,6 +139,44 @@ describe('CmsPageEditor', () => {
     await flushPromises()
     expect(w.emitted('preview')?.[0]).toEqual([{ slug: 'trang-chu', token: 't', previewPath: '/cms/pages/trang-chu/preview?token=t' }])
   })
+
+  it('UI-04: bảng khối có thể mở rộng/thu gọn dòng để xem danh sách content bên trong', async () => {
+    const p = page({
+      blocks: [
+        block('a', {
+          contents: [{ id: 'c1', blockId: 'a', contentType: 'heading', content: { text: { vi: 'Tiêu đề khối A', en: 'Title A' } }, displayOrder: 0, createdAt: now, updatedAt: now }],
+        }),
+      ],
+    })
+    const { w } = mountEditor(fakeApi({ getPage: vi.fn(async () => p) }))
+    await flushPromises()
+    expect(w.find('table.cms-table').exists()).toBe(true)
+    expect(w.find('.cms-subtable').exists()).toBe(false)
+    await w.find('[data-action="toggle-expand"]').trigger('click')
+    expect(w.find('.cms-subtable').exists()).toBe(true)
+    expect(w.find('.cms-subtable').text()).toContain('Tiêu đề khối A')
+    await w.find('[data-action="toggle-expand"]').trigger('click')
+    expect(w.find('.cms-subtable').exists()).toBe(false)
+  })
+
+  it('UI-03: tab Kiểm tra SEO tự gom nội dung các khối đang hiện của trang để chấm điểm', async () => {
+    const p = page({
+      title: { vi: 'Hợp đồng điện tử cho doanh nghiệp mới nhất', en: 'E-contract' },
+      blocks: [
+        block('a', {
+          isVisible: true,
+          contents: [
+            { id: 'c1', blockId: 'a', contentType: 'rich_text', content: { html: { vi: '<p>Hợp đồng điện tử giúp ký kết nhanh.</p>', en: '<p>E-contract.</p>' } }, displayOrder: 0, createdAt: now, updatedAt: now },
+          ],
+        }),
+      ],
+    })
+    const { w } = mountEditor(fakeApi({ getPage: vi.fn(async () => p) }))
+    await flushPromises()
+    await w.find('[data-action="tab-seo"]').trigger('click')
+    await w.find('[data-test="page-seo-main-keyword"]').setValue('hợp đồng điện tử')
+    expect(Number(w.find('.cms-seo-score-value').text())).toBeGreaterThan(0)
+  })
 })
 
 describe('CmsBlockDialog', () => {
