@@ -172,7 +172,10 @@ const removeBlock = async (block: CmsBlockDto) => {
   if (ok && page.value) page.value = { ...page.value, blocks: page.value.blocks.filter((b) => b.id !== block.id) }
 }
 
-const setContents = (block: CmsBlockDto, contents: CmsContentDto[]) => replaceBlock({ ...block, contents })
+// Not replaceBlock: it keeps the old contents when given an empty list, which would hide deleting the last item.
+const setContents = (block: CmsBlockDto, contents: CmsContentDto[]) => {
+  if (page.value) page.value = { ...page.value, blocks: page.value.blocks.map((b) => (b.id === block.id ? { ...b, contents } : b)) }
+}
 const onBlockSaved = (block: CmsBlockDto) => {
   replaceBlock(block)
   blockDialog.value = null

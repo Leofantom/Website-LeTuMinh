@@ -89,4 +89,26 @@ describe('tinymceAdapter', () => {
     w.unmount()
     expect(editor.remove).toHaveBeenCalled()
   })
+
+  it('SetContent phát trong lúc khởi tạo không làm trống nội dung', async () => {
+    const editor = {
+      handler: () => {},
+      on(_: string, fn: () => void) {
+        this.handler = fn
+      },
+      getContent: () => '<p>A</p>',
+      setContent: vi.fn(),
+      remove: vi.fn(),
+    }
+    ;(window as Win).tinymce = {
+      init: async (c: Record<string, unknown>) => {
+        ;(c.setup as (e: typeof editor) => void)(editor)
+        editor.handler()
+        return [editor]
+      },
+    }
+    const w = mount(tinymceAdapter({ baseUrl: '/tinymce' }).component, { props: { modelValue: '<p>A</p>' } })
+    await vi.waitFor(() => expect(editor.setContent).toHaveBeenCalledWith('<p>A</p>'))
+    expect(w.emitted('update:modelValue')).toBeUndefined()
+  })
 })

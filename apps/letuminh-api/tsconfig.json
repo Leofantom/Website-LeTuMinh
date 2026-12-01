@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["src", "test", "seed/*.ts", "../../packages/cms-core/src", "../../packages/cms-contracts/src"],
+  "exclude": ["../../packages/*/src/**/__tests__/**"]
+}

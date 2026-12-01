@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "jsx": "preserve" },
+  "include": ["src/**/*.ts", "src/**/*.vue", "../../packages/cms-admin/src/**/*.ts", "../../packages/cms-admin/src/**/*.vue"],
+  "exclude": ["../../packages/*/src/**/__tests__/**"]
+}

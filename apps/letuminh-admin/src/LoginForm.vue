@@ -1,0 +1,32 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { login } from './session'
+
+const email = ref('')
+const password = ref('')
+const error = ref<string | null>(null)
+const busy = ref(false)
+
+const submit = async () => {
+  busy.value = true
+  try {
+    error.value = await login(email.value, password.value)
+  } catch {
+    error.value = 'Không kết nối được máy chủ'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <main class="pg-login">
+    <form @submit.prevent="submit">
+      <h1>Quản trị website Lê Tự Minh</h1>
+      <label class="cms-field"><span class="cms-field__label">Email</span><input v-model="email" class="cms-input" type="email" name="email" autocomplete="username" required /></label>
+      <label class="cms-field"><span class="cms-field__label">Mật khẩu</span><input v-model="password" class="cms-input" type="password" name="password" autocomplete="current-password" required /></label>
+      <p v-if="error" class="cms-error" role="alert">{{ error }}</p>
+      <button type="submit" class="cms-button cms-button--primary" :disabled="busy">Đăng nhập</button>
+    </form>
+  </main>
+</template>

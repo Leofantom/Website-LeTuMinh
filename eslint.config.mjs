@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'apps/playground-admin/public/**', '**/*.d.ts'],
+    ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'apps/playground-admin/public/**', 'apps/letuminh-api/public/**', 'apps/letuminh-api/generated/**', '**/*.d.ts'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

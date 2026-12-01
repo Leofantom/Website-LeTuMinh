@@ -260,3 +260,16 @@ describe('CmsAuditLogPanel', () => {
     expect(w.text()).toContain('publish')
   })
 })
+
+describe('CmsPageEditor: xoá nội dung cuối cùng của khối', () => {
+  it('danh sách trống ngay sau khi xoá', async () => {
+    const content = { id: 'c1', blockId: 'a', contentType: 'heading', content: { text: { vi: 'X', en: 'X' } }, displayOrder: 0, createdAt: now, updatedAt: now }
+    const api = fakeApi({ getPage: vi.fn(async () => page({ blocks: [block('a', { contents: [content] })] })), deleteContent: vi.fn(async () => ({ id: 'c1' })) })
+    const wrapper = mount(CmsPageEditor, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api, { confirm: () => true })] } })
+    await flushPromises()
+    await wrapper.find('[data-action="toggle-expand"]').trigger('click')
+    await wrapper.find('[data-action="delete-content"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('.cms-content-item-row')).toHaveLength(0)
+  })
+})

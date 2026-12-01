@@ -1,0 +1,23 @@
+{
+  "name": "letuminh-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trang quản trị website Lê Tự Minh",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mini-cms/admin": "workspace:*",
+    "@mini-cms/contracts": "workspace:*",
+    "tinymce": "^8.2.0",
+    "vue": "^3.5.22",
+    "vue-router": "^4.6.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4",
+    "vue-tsc": "^3.1.0"
+  }
+}

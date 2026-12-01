@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "pnpm -r run typecheck",
     "lint": "eslint .",
+    "dev:site": "node scripts/dev-site.mjs",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "pack:all": "node scripts/pack-all.mjs",

@@ -59,7 +59,9 @@ export const tinymceAdapter = (options: TinymceAdapterOptions): RichTextEditorAd
       let destroyed = false
 
       const emitContent = () => {
-        const html = editor.value?.getContent() ?? ''
+        // TinyMCE fires SetContent while initializing; emitting then would wipe the stored content.
+        if (!editor.value) return
+        const html = editor.value.getContent()
         if (html === lastEmitted) return
         lastEmitted = html
         emit('update:modelValue', html)

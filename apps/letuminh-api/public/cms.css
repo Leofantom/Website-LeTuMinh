@@ -1,0 +1,5 @@
+/* Additions needed only because content is now editable; the original design lives in site.css. */
+.it .l.pic{max-width:240px}.it .l.pic img{width:100%;aspect-ratio:240/320;object-fit:cover}
+.gal{grid-auto-rows:190px}.gal .extra{grid-column:span 4}
+.cms-preview{position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);background:var(--gold);color:var(--ink);padding:6px 18px;font-size:12px;font-weight:500}
+@media(max-width:820px){.gal{grid-auto-rows:auto}.gal .extra{grid-column:span 1}}

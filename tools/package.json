@@ -1,0 +1,11 @@
+{
+  "name": "letuminh-local-tools",
+  "private": true,
+  "description": "Local toolchain (no admin rights needed): Node, pnpm and PostgreSQL 17 binaries. Installed by setup.cmd.",
+  "dependencies": {
+    "@embedded-postgres/windows-x64": "17.11.0-beta.19",
+    "mini-product-cms": "file:..",
+    "node-win-x64": "22.23.5",
+    "pnpm": "11.1.1"
+  }
+}
