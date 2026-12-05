@@ -135,6 +135,11 @@ body {
 .pg-login { min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
 .pg-login form { width: 100%; max-width: 360px; box-sizing: border-box; display: grid; gap: 14px; padding: 28px; background: #fff; border: 1px solid #e5edf5; border-radius: 16px; }
 .pg-login h1 { margin: 0; font-size: 20px; }
+.pg-password { position: relative; display: block; }
+.pg-password .cms-input { width: 100%; box-sizing: border-box; padding-right: 40px; }
+.pg-password__toggle { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #64748b; cursor: pointer; }
+.pg-password__toggle:hover { color: #1f2a37; background: #f1f5f9; }
+.pg-password__toggle:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
 .pg-sidebar, .pg-sidebar__nav, .pg-nav-group, .pg-nav-item { min-width: 0; }
 .pg-sidebar__nav, .pg-nav-group { grid-template-columns: minmax(0, 1fr); }
 
