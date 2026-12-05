@@ -2,6 +2,8 @@
 /**
  * Local PostgreSQL 17 without Docker or admin rights: node scripts/local-db.mjs start|stop|status
  * Data lives in .data/postgres (git-ignored). Only listens on 127.0.0.1:54329.
+ * Uses the embedded binaries from tools/ (cd tools && npm install) for this OS, or pg_ctl/initdb from PATH
+ * (e.g. Homebrew postgresql@17 on macOS).
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -9,11 +11,18 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const bin = join(root, 'tools/node_modules/@embedded-postgres/windows-x64/native/bin')
+const platform = { win32: 'windows', darwin: 'darwin', linux: 'linux' }[process.platform]
+const embedded = join(root, `tools/node_modules/@embedded-postgres/${platform}-${process.arch}/native/bin`)
+const bin = existsSync(embedded) ? embedded : null
+const exe = (name) => (bin ? join(bin, process.platform === 'win32' ? `${name}.exe` : name) : name)
 const home = join(root, '.data')
 const data = join(home, 'postgres')
 
-const run = (exe, args) => spawnSync(join(bin, `${exe}.exe`), args, { stdio: 'ignore', windowsHide: true }).status
+const run = (name, args) => {
+  const result = spawnSync(exe(name), args, { stdio: 'ignore', windowsHide: true })
+  if (result.error) throw new Error(`Không tìm thấy PostgreSQL (${name}). Chạy "cd tools && npm install", hoặc cài PostgreSQL 17 (macOS: brew install postgresql@17).`)
+  return result.status
+}
 const isRunning = () => run('pg_ctl', ['status', '-D', data]) === 0
 
 const start = () => {
