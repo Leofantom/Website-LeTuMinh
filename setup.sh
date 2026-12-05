@@ -5,6 +5,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)' 2>/dev/null; then
+  echo "Cần Node.js 22.13 trở lên (máy đang có: $(node -v 2>/dev/null || echo 'chưa cài'))."
+  echo "Cài bằng Homebrew: brew install node@22 && brew link --overwrite --force node@22"
+  echo "hoặc tải bản LTS tại https://nodejs.org rồi chạy lại ./setup.sh"
+  exit 1
+fi
+
 npm install --prefix tools --no-audit --no-fund
 pnpm() { node "$PWD/tools/node_modules/pnpm/bin/pnpm.mjs" "$@"; }
 
