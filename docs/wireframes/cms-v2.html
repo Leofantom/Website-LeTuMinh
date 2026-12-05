@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe — CMS Lê Tự Minh v2</title>
+<style>
+:root{--ink:#1d2430;--mut:#6b7380;--line:#cfd4dc;--soft:#eef0f3;--bg:#f7f8fa;--acc:#2f6fd6;--ok:#2e8b57;--warn:#c98a16;--bad:#c8372d;--note:#fff4b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e4e7ec}
+header.top{position:sticky;top:0;z-index:20;background:#1d2430;color:#fff;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header.top b{font-size:15px}header.top nav{display:flex;gap:4px;flex-wrap:wrap}
+header.top a{color:#c9d2df;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:13px}
+header.top a.on,header.top a:hover{background:#3a4556;color:#fff}
+main{padding:22px;max-width:1360px;margin:0 auto}
+.screen{display:none}.screen.on{display:block}
+.title{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}.title h1{font-size:18px}.title span{color:var(--mut);font-size:13px}
+.frame{background:var(--bg);border:1px solid #b9c0ca;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px #0001;display:grid;grid-template-columns:220px 1fr;min-height:640px}
+.side{background:#fff;border-right:1px solid var(--line);padding:14px 10px;font-size:13px}
+.side .brand{display:flex;gap:8px;align-items:center;font-weight:600;margin:0 6px 16px}.side .brand i{width:26px;height:26px;border-radius:6px;background:var(--ink);display:block}
+.side h6{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 4px;font-weight:600}
+.side a{display:flex;justify-content:space-between;padding:6px 8px;border-radius:5px;color:inherit;text-decoration:none}
+.side a.on{background:var(--soft);font-weight:600}.side a em{font-style:normal;color:var(--mut);font-size:12px}
+.work{display:flex;flex-direction:column;min-width:0}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:10px;font-size:13px}
+.bar .crumb{color:var(--mut)}.bar .sp{flex:1}
+.body{padding:18px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px}
+.card h3{font-size:13.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{border-color:var(--bad);color:var(--bad)}.btn.dd{background:var(--bad);border-color:var(--bad);color:#fff}.btn.g{border-color:transparent;background:transparent}
+.in{border:1px solid var(--line);border-radius:5px;padding:7px 10px;background:#fff;color:var(--mut);font-size:13px;min-height:34px}
+.lbl{font-size:12px;font-weight:600;margin:10px 0 4px;display:block}.lbl i{color:var(--bad);font-style:normal}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.ta{min-height:120px;white-space:pre-line;color:var(--ink);font-family:Georgia,serif;line-height:1.7}
+.ph{background:repeating-linear-gradient(45deg,#e3e6eb,#e3e6eb 8px,#edf0f3 8px,#edf0f3 16px);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--mut)}
+.tag.ok{background:#e1f2e8;color:var(--ok)}.tag.w{background:#fbf0d9;color:var(--warn)}.tag.b{background:#f8e1df;color:var(--bad)}.tag.a{background:#e2ecfb;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11.5px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}td{padding:8px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}.tabs span{padding:8px 14px;font-size:13px;color:var(--mut);border-bottom:2px solid transparent}.tabs span.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.note{position:relative;background:var(--note);border:1px solid #e6d27a;border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.45;box-shadow:1px 2px 0 #0001}
+.note b{display:block;font-size:11px;color:#7a6512;margin-bottom:2px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e0b400;color:#000;font-size:11px;font-weight:700;margin-right:4px;flex:none}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.staff{height:54px;background:linear-gradient(#bcc3cc 1px,transparent 1px) 0 0/100% 9px;border-bottom:1px solid #bcc3cc;position:relative;margin:6px 0 26px}
+.staff .nt{position:absolute;width:11px;height:8px;border-radius:50%;background:#333;transform:rotate(-20deg)}
+.staff .sy{position:absolute;top:62px;font:12px Georgia,serif;white-space:nowrap;transform:translateX(-30%)}
+.staff .sy.x{color:var(--bad);font-weight:700}
+.staff .bl{position:absolute;top:0;bottom:0;width:1px;background:#888}
+.staff .mn{position:absolute;top:-14px;font-size:10px;color:var(--mut)}
+.mbad{position:absolute;top:-4px;bottom:-4px;background:#c8372d14;border:1px dashed var(--bad)}
+.modalwrap{background:#1d243055;border-radius:6px;padding:18px;display:flex;justify-content:center}
+.modal{background:#fff;border-radius:8px;width:100%;max-width:440px;box-shadow:0 10px 30px #0003;overflow:hidden}
+.modal .mh{padding:14px 16px;font-weight:600;border-bottom:1px solid var(--soft);display:flex;gap:8px;align-items:center}
+.modal .mb{padding:14px 16px;font-size:13px}.modal .mf{padding:12px 16px;background:var(--bg);display:flex;justify-content:flex-end;gap:8px}
+.modal ul{margin:8px 0 0 18px}.modal li{margin:2px 0}
+.draftbar{background:#fbf0d9;border:1px solid #ebcf8f;border-radius:6px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.drag{color:var(--mut);cursor:grab;letter-spacing:-2px}
+.sec{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.sec.ch{border-color:var(--warn);background:#fffaf0}.sec.hid{opacity:.55}
+.sec .s{flex:1}.sec .s small{display:block;color:var(--mut);font-size:12px}
+.opt{border:1.5px solid var(--line);border-radius:6px;padding:12px;background:#fff}.opt.on{border-color:var(--acc);background:#f3f7fe}
+.opt>b{display:block;margin-bottom:4px}.opt p{font-size:12px;color:var(--mut)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:4px 0}
+.chk i{font-style:normal;width:16px;flex:none;text-align:center}
+.drop{border:2px dashed var(--line);border-radius:6px;padding:22px;text-align:center;color:var(--mut);background:#fff}
+.media{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.media div{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mut)}
+.media .ph{height:84px}
+.toast{position:absolute;right:18px;bottom:18px;background:#1d2430;color:#fff;border-radius:6px;padding:10px 14px;font-size:13px;display:flex;gap:14px;align-items:center}
+.toast a{color:#9cc2ff}
+.legend{font-size:12.5px;color:#46505e;background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:16px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--soft);padding:0 4px;border-radius:3px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-top:6px}
+@media(max-width:1100px){.frame{grid-template-columns:1fr}.side{display:none}.grid2,.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>Wireframe CMS v2</b>
+  <nav id="nav"></nav>
+</header>
+<main>
+<div class="legend"><b>Cách đọc:</b> bản phác khung (low-fi) để chốt bố cục, luồng và quy tắc, chưa phải thiết kế màu cuối. Ô vàng <span class="n">1</span> là ghi chú, kèm mã yêu cầu trong <code>docs/02-SRS/PRD-SRS-LeTuMinh-CMS-v2-Thu-vien.md</code>. Bấm các tab phía trên để chuyển màn hình (hoặc phím ← →).</div>
+
+<!-- W1 -->
+<section class="screen" id="w1" data-t="W1 · Tổng quan">
+<div class="title"><h1>W1 — Khung quản trị & Bảng điều khiển</h1><span>IA §4</span></div>
+<div class="frame">
+  <aside class="side" data-side="dash"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Bảng điều khiển</span><span class="sp"></span><span class="btn g">Xem website ↗</span><span class="btn g">Đăng xuất</span></div>
+    <div class="body">
+      <div class="grid4">
+        <div class="card"><h3>Thơ</h3><div style="font-size:26px">38</div><div class="hint">4 chuyên mục · 2 nháp</div></div>
+        <div class="card"><h3>Bài viết</h3><div style="font-size:26px">53</div><div class="hint">5 chuyên mục · 1 chờ duyệt</div></div>
+        <div class="card"><h3>Nhạc</h3><div style="font-size:26px">43</div><div class="hint">3 nhóm · <span class="tag w">5 cần soát bản nhạc</span></div></div>
+        <div class="card"><h3>Trang chủ</h3><div style="font-size:14px;margin-top:6px"><span class="tag w">3 thay đổi chưa xuất bản</span></div><div class="hint">Sửa lần cuối 10:12 hôm nay</div></div>
+      </div>
+      <div class="split">
+        <div class="card"><h3>Chờ xuất bản <span class="btn">Xem tất cả</span></h3>
+          <table><tr><th>Mục</th><th>Loại</th><th>Người sửa</th><th></th></tr>
+          <tr><td>Đàn sếu</td><td>Bài hát</td><td>Thư ký · 09:40</td><td><span class="btn">Xem trước</span></td></tr>
+          <tr><td>Trang chủ: sắp xếp lại 2 section</td><td>Trang</td><td>Anh · 10:12</td><td><span class="btn">Xem trước</span></td></tr>
+          <tr><td>Dòng sông tình bạn</td><td>Bài viết</td><td>Thư ký · hôm qua</td><td><span class="btn">Xem trước</span></td></tr></table>
+        </div>
+        <div class="card"><h3>Việc cần làm</h3>
+          <div class="chk"><i>⚠</i><span><b>5 bài hát</b> có ô nhịp sai trường độ (từ nhận dạng PDF): Quảng Bình, Nhà em, Trở về…</span></div>
+          <div class="chk"><i>⚠</i><span><b>12 bài viết</b> thiếu mô tả ảnh (SEO)</span></div>
+          <div class="chk"><i>ℹ</i><span><b>Chào mừng</b> chưa có video YouTube</span></div>
+          <div class="hint" style="margin-top:8px">Bấm vào từng dòng để mở thẳng chỗ cần sửa.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Menu theo việc, không theo kỹ thuật</b>Tách "Trang chủ" (các section) khỏi "Thư viện" (Thơ/Bài viết/Nhạc). Không còn danh sách "Tất cả trang" lẫn lộn. Đây là IA ở §4.</div>
+  <div class="note"><b><span class="n">2</span>Không có tab "VI"</b>Site chỉ có tiếng Việt, nên mọi tab hay nhãn ngôn ngữ bị ẩn (FR-H04, G5).</div>
+  <div class="note"><b><span class="n">3</span>Chờ xuất bản</b>Một chỗ để thấy hết những gì đã sửa mà chưa lên site (G1).</div>
+</div>
+</section>
+
+<!-- W2 -->
+<section class="screen" id="w2" data-t="W2 · Danh sách">
+<div class="title"><h1>W2 — Danh sách bộ sưu tập (ví dụ: Nhạc)</h1><span>FR-C01 → C05</span></div>
+<div class="frame">
+  <aside class="side" data-side="nhac"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Thư viện / </span><b>Nhạc</b><span class="sp"></span><span class="btn">Quản lý nhóm</span><span class="btn p">+ Thêm bài hát</span></div>
+    <div class="body">
+      <div class="card">
+        <div class="row"><div class="in" style="flex:1">🔍 Tìm theo tên bài, tên gốc, nhạc sĩ…</div><div class="in">Nhóm: Tất cả ▾</div><div class="in">Trạng thái: Tất cả ▾</div><div class="in">Sắp xếp: Thứ tự trên site ▾</div></div>
+        <div class="row" style="margin-top:10px;padding:8px 10px;background:var(--soft);border-radius:5px;font-size:13px"><b>2 bài đã chọn</b><span class="btn">Chuyển nhóm…</span><span class="btn">Ẩn khỏi site…</span><span class="btn d">Lưu trữ…</span><span class="sp" style="flex:1"></span><span class="btn g">Bỏ chọn</span></div>
+        <table style="margin-top:6px">
+          <tr><th style="width:24px">☐</th><th>Tên bài</th><th>Nhóm</th><th>Khuông</th><th>Lời</th><th>Video</th><th>Trạng thái</th><th>Sửa lần cuối</th><th></th></tr>
+          <tr><td>☑</td><td><b>Đàn sếu</b><div class="hint">Журавли · Yan Frenkel</div></td><td>Dịch nhạc Nga</td><td><span class="tag ok">✓</span></td><td><span class="tag ok">2 lời</span></td><td><span class="tag ok">✓</span></td><td><span class="tag w">Có nháp</span></td><td>09:40 · Thư ký</td><td>⋯</td></tr>
+          <tr><td>☑</td><td><b>Cùng bước tới vinh quang</b><div class="hint">Lời thơ: Lê Tự Minh</div></td><td>Thơ phổ nhạc</td><td><span class="tag ok">✓</span></td><td><span class="tag ok">1 lời</span></td><td>—</td><td><span class="tag ok">Công khai</span></td><td>02/12</td><td>⋯</td></tr>
+          <tr><td>☐</td><td><b>Quảng Bình quê ta ơi</b></td><td>Thơ phổ nhạc</td><td><span class="tag w">⚠ 2 ô nhịp</span></td><td><span class="tag ok">1 lời</span></td><td>—</td><td><span class="tag ok">Công khai</span></td><td>28/11</td><td>⋯</td></tr>
+          <tr><td>☐</td><td><b>Bài hát mới</b></td><td>Sáng tác</td><td><span class="tag b">Chưa có</span></td><td><span class="tag">Chỉ chữ</span></td><td>—</td><td><span class="tag">Nháp</span></td><td>hôm qua</td><td>⋯</td></tr>
+        </table>
+        <div class="row" style="justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--mut)"><span>1–20 / 43</span><span class="row"><span class="btn">‹</span><span class="btn p">1</span><span class="btn">2</span><span class="btn">3</span><span class="btn">›</span></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Cột riêng cho Nhạc</b>Có khuông chưa, mấy lời, có video không: nhìn là biết bài nào còn thiếu (FR-C02).</div>
+  <div class="note"><b><span class="n">2</span>Thao tác hàng loạt có dấu "…"</b>Dấu ba chấm nghĩa là sẽ mở hộp xác nhận nêu tên các bài bị ảnh hưởng (FR-C04, W8).</div>
+  <div class="note"><b><span class="n">3</span>Menu ⋯ mỗi dòng</b>Sửa · Xem trước · Nhân bản · Xem trên site · Lịch sử · Lưu trữ.</div>
+  <div class="note"><b><span class="n">4</span>Thơ / Bài viết dùng cùng khuôn</b>Chỉ khác cột: Thơ (chuyên mục, ngày, số khổ); Bài viết (ảnh nhỏ, chuyên mục, nguồn, "chỉ trích đoạn").</div>
+</div>
+</section>
+
+<!-- W3 -->
+<section class="screen" id="w3" data-t="W3 · Bài viết">
+<div class="title"><h1>W3 — Trình biên tập Bài viết</h1><span>FR-E01 → E07, FR-C06</span></div>
+<div class="frame">
+  <aside class="side" data-side="bv"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Thư viện / Bài viết / </span><b>Dòng sông tình bạn</b><span class="tag w">Có nháp</span><span class="sp"></span><span class="hint">✓ Đã lưu nháp lúc 14:32</span><span class="btn">↶ Hoàn tác</span><span class="btn">Xem trước</span><span class="btn p">Xuất bản…</span></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <span class="lbl">Tiêu đề <i>*</i></span><div class="in" style="font-size:18px;color:var(--ink)">Dòng sông tình bạn</div>
+          <span class="lbl">Đường dẫn</span><div class="in">letuminh.vn/bai-viet/ky-niem-tri-an/<b style="color:var(--ink)">dong-song-tinh-ban</b> ✎</div><div class="hint">Tự sinh từ tiêu đề. Đổi đường dẫn của bài đã công khai sẽ tự chuyển hướng từ link cũ.</div>
+          <span class="lbl">Tóm tắt</span><div class="in" style="min-height:52px">Nguyễn Giang tràn mạnh mẽ, Hồng Hà sông dịu êm…</div><div class="hint">Bỏ trống: tự lấy từ đoạn đầu. 112/300</div>
+          <span class="lbl">Nội dung <i>*</i></span>
+          <div style="border:1px solid var(--line);border-radius:5px">
+            <div class="row" style="padding:6px 8px;border-bottom:1px solid var(--line);gap:4px;font-size:12.5px"><span class="btn g">Đoạn ▾</span><span class="btn g"><b>B</b></span><span class="btn g"><i>I</i></span><span class="btn g">❝ Trích</span><span class="btn g">🔗</span><span class="btn g">🖼 Ảnh từ thư viện</span><span class="btn g">↶ ↷</span></div>
+            <div style="padding:14px;font-family:Georgia,serif;line-height:1.8;min-height:220px">Nguyễn Giang tràn mạnh mẽ, Hồng Hà sông dịu êm. Cùng đâng hiến cho đời, Phù Sa và những…<br><br><div class="ph" style="height:120px">Ảnh + chú thích</div><br>Tiêu đề phụ…</div>
+          </div>
+          <div class="hint">Dán từ Word hoặc trang web: tự bỏ định dạng thừa, giữ đoạn, đậm, nghiêng và link.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card"><h3>Xuất bản</h3>
+            <div class="chk"><i>●</i><span>Trạng thái: <b>Công khai</b> · có nháp chưa xuất bản</span></div>
+            <div class="chk"><i>◷</i><span>Hẹn giờ: <u>Đăng ngay</u> ✎</span></div>
+            <div class="row" style="margin-top:8px"><span class="btn">Xem trước</span><span class="btn p" style="flex:1;justify-content:center">Xuất bản thay đổi…</span></div>
+            <div class="row" style="margin-top:8px;font-size:12.5px"><a>Bỏ nháp</a> · <a>Lịch sử (6)</a> · <a style="color:var(--bad)">Gỡ xuống…</a></div>
+          </div>
+          <div class="card"><h3>Phân loại</h3><span class="lbl">Chuyên mục <i>*</i></span><div class="in">Kỷ niệm & tri ân ▾</div><span class="lbl">Ngày</span><div class="in">12/10/2025</div><span class="lbl">Tác giả</span><div class="in">Lê Tự Minh</div></div>
+          <div class="card"><h3>Nguồn</h3><span class="lbl">Tên báo</span><div class="in">—</div><span class="lbl">Link bài gốc</span><div class="in">—</div><div class="chk"><i>☐</i><span>Bài của người khác: chỉ hiện trích đoạn + nút "Đọc bài gốc"</span></div></div>
+          <div class="card"><h3>Ảnh bìa</h3><div class="ph" style="height:120px">ảnh · chấm ✚ để đặt tâm ảnh</div><div class="row" style="margin-top:8px"><span class="btn">Chọn từ thư viện</span><span class="btn">Tải lên</span></div><span class="lbl">Mô tả ảnh (SEO)</span><div class="in">Hai người bên dòng sông…</div></div>
+          <div class="card"><h3>SEO <span class="tag ok">82/100</span></h3><div class="hint">Xem trước kết quả Google · tiêu đề · mô tả · ảnh chia sẻ</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Tự lưu nháp</b>Gõ là tự lưu vào nháp, site không đổi. Có hoàn tác. Rời trang khi chưa lưu thì được cảnh báo (FR-E02, E03, G11).</div>
+  <div class="note"><b><span class="n">2</span>Một nút chính duy nhất</b>"Xuất bản…" luôn mở hộp xác nhận liệt kê thay đổi (UX-01, W8-A).</div>
+  <div class="note"><b><span class="n">3</span>Không hiện mã kỹ thuật</b>Ảnh hiện bằng hình, không hiện object key (G7, UX-03).</div>
+</div>
+</section>
+
+<!-- W4 -->
+<section class="screen" id="w4" data-t="W4 · Bài thơ">
+<div class="title"><h1>W4 — Trình biên tập Bài thơ</h1><span>FR-E05</span></div>
+<div class="frame">
+  <aside class="side" data-side="tho"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Thư viện / Thơ / </span><b>Con trâu và con ếch</b><span class="tag ok">Công khai</span><span class="sp"></span><span class="hint">✓ Đã lưu</span><span class="btn">Xem trước</span><span class="btn p">Xuất bản…</span></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <div class="row"><div style="flex:2"><span class="lbl">Tên bài thơ <i>*</i></span><div class="in" style="color:var(--ink)">Con trâu và con ếch</div></div><div style="flex:1"><span class="lbl">Chuyên mục <i>*</i></span><div class="in">Thơ sáng tác ▾</div></div><div style="flex:1"><span class="lbl">Ngày / năm</span><div class="in">25/10/2023</div></div></div>
+          <div class="split" style="margin-top:12px">
+            <div><span class="lbl">Nội dung, gõ như trên giấy <i>*</i></span><div class="in ta">Một con trâu cả đời ỉm lặng
+Thích yên bình gặm cỏ ven sông
+Chẳng tranh vai với các anh hùng
+Khi giông bão nó tìm ngay chỗ nấp
+
+Một con ếch yêng hùng ộp ộp
+Bé tí teo kêu vang đến trời
+…</div><div class="hint">Mỗi dòng là một câu thơ. Để trống một dòng để tách khổ.</div></div>
+            <div><span class="lbl">Xem trước trên site</span><div style="border:1px solid var(--line);border-radius:5px;padding:16px;background:#fbf7ee;font-family:Georgia,serif;font-style:italic;line-height:1.8;font-size:13.5px;min-height:200px"><b style="font-style:normal">Con trâu và con ếch</b><br><small style="font-style:normal;color:var(--mut)">Lê Tự Minh · 25/10/2023</small><br><br>Một con trâu cả đời ỉm lặng<br>Thích yên bình gặm cỏ ven sông<br>…<br><br>Một con ếch yêng hùng ộp ộp<br>…<div class="hint" style="font-style:normal">2 khổ · 8 câu</div></div></div>
+          </div>
+          <span class="lbl">Ghi chú / hoàn cảnh sáng tác</span><div class="in">—</div>
+          <span class="lbl">Nguyên tác (với thơ dịch)</span><div class="in">—</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card"><h3>Xuất bản</h3><div class="chk"><i>●</i><span>Công khai từ 25/10/2023</span></div><div class="row" style="margin-top:6px;font-size:12.5px"><a>Lịch sử (3)</a> · <a style="color:var(--bad)">Gỡ xuống…</a></div></div>
+          <div class="card"><h3>Vị trí trong chuyên mục</h3><div class="hint">Bài 1 / 21 trong "Thơ sáng tác". Đổi thứ tự ở <u>Chuyên mục → Sắp xếp bài</u>.</div></div>
+          <div class="card"><h3>Đường dẫn</h3><div class="in" style="font-size:12px">/tho/tho-sang-tac#con-trau-va-con-ech</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Thơ không dùng rich text</b>Ô chữ thuần, gõ như trên giấy. Không bị dính định dạng rác khi dán. Khổ thơ tự tách theo dòng trống.</div>
+  <div class="note"><b><span class="n">2</span>Xem trước ngay bên cạnh</b>Đúng kiểu chữ và trang giấy của site.</div>
+</div>
+</section>
+
+<!-- W5 -->
+<section class="screen" id="w5" data-t="W5 · Bài hát">
+<div class="title"><h1>W5 — Trình biên tập Bài hát (bước "Bản nhạc")</h1><span>§6.2 · FR-S01 → S06</span></div>
+<div class="frame">
+  <aside class="side" data-side="nhac"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Thư viện / Nhạc / </span><b>Đàn sếu</b><span class="tag w">Có nháp</span><span class="sp"></span><span class="hint">✓ Đã lưu nháp</span><span class="btn">Xem trước</span><span class="btn p">Xuất bản…</span></div>
+    <div class="body">
+      <div class="tabs"><span>1 · Thông tin ✓</span><span class="on">2 · Bản nhạc</span><span>3 · Lời & ghép lời ⚠</span><span>4 · Video & tệp</span><span>5 · SEO</span></div>
+      <div class="card">
+        <h3>Bản nhạc được đưa vào bằng cách nào?</h3>
+        <div class="grid4">
+          <div class="opt on"><b>◉ Tải MusicXML / MXL</b><p>Xuất từ MuseScore, Sibelius, Finale, Dorico. <b>Khuyến nghị</b>: chính xác nhất, giữ được lời.</p></div>
+          <div class="opt"><b>○ Soạn ký âm dạng chữ</b><p>Gõ nốt kiểu ABC, khuông vẽ ngay bên cạnh. Hợp để sửa nhanh hoặc bài ngắn. <span class="tag">GĐ 2</span></p></div>
+          <div class="opt"><b>○ Tải MIDI</b><p>Tự chuyển sang khuông. Thường <b>không có lời</b> và cần soát lại nhịp. <span class="tag">GĐ 2</span></p></div>
+          <div class="opt"><b>○ Chỉ có PDF / ảnh</b><p>Hiện ảnh bản nhạc + lời dạng chữ. Có thể thử nhận dạng tự động (cần soát). <span class="tag">GĐ 3</span></p></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Bản nhạc hiện tại <span class="row"><span class="btn">Tải bản khác…</span><span class="btn">Tải về .musicxml</span></span></h3>
+          <div class="hint" style="margin-bottom:8px">dan-seu.mxl · 41 ô nhịp · 12/8 · Sol trưởng · ♩ = 80 · tải lên 09:38</div>
+          <div style="background:#fff;border:1px solid var(--line);border-radius:5px;padding:16px 14px 0">
+            <div class="staff" id="st1"></div><div class="staff" id="st2"></div>
+          </div>
+          <div class="row" style="margin-top:10px"><span class="btn">▶ Nghe thử</span><span class="hint">Piano · tốc độ</span><div class="in" style="width:140px">━━●━━━ 80</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card"><h3>Kiểm tra tự động</h3>
+            <div class="chk"><i style="color:var(--ok)">✓</i><span>Đọc được bản nhạc, vẽ được khuông</span></div>
+            <div class="chk"><i style="color:var(--ok)">✓</i><span>41/41 ô nhịp đúng trường độ</span></div>
+            <div class="chk"><i style="color:var(--warn)">⚠</i><span>Lời 2 thiếu 3 chữ ở ô 33–35 → <u>Mở trình ghép lời</u></span></div>
+            <div class="chk"><i style="color:var(--ok)">✓</i><span>Tempo 80 hợp lệ</span></div>
+            <div class="hint" style="margin-top:6px">Cảnh báo không chặn lưu nháp. Bản nhạc không vẽ được thì không cho xuất bản.</div>
+          </div>
+          <div class="card"><h3>Khi tải bản mới lên</h3><div class="hint">Bản cũ vẫn giữ trong Lịch sử. Nếu bản mới <b>chưa có lời</b>, hệ thống hỏi: "Dùng lại lời đã ghép của bản cũ?"</div></div>
+        </div>
+      </div>
+      <div class="card"><h3>Bước 1 · Thông tin (thu gọn)</h3>
+        <div class="grid4"><div><span class="lbl">Tên bài <i>*</i></span><div class="in">Đàn sếu</div></div><div><span class="lbl">Nhóm <i>*</i></span><div class="in">Dịch nhạc Nga ▾</div></div><div><span class="lbl">Tên gốc</span><div class="in">Журавли</div></div><div><span class="lbl">Nhạc sĩ</span><div class="in">Yan Frenkel</div></div></div>
+        <div class="grid4"><div><span class="lbl">Lời Việt / Thơ</span><div class="in">Lê Tự Minh</div></div><div style="grid-column:span 2"><span class="lbl">Dòng ghi công (tự ghép, sửa được)</span><div class="in">Журавли — Nhạc: Yan Frenkel · Lời Việt: Lê Tự Minh</div></div><div><span class="lbl">Tempo</span><div class="in">Theo bản nhạc (80)</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>MusicXML là nguồn chuẩn</b>Cách nhập nào cũng quy về MusicXML. Site đang vẽ khuông và phát piano từ chính định dạng này (§6.1).</div>
+  <div class="note"><b><span class="n">2</span>5 bước dạng tab</b>Không ép đi theo thứ tự: bài chỉ có lời chữ vẫn xuất bản được (khi đó trang hiện lời và ảnh bản nhạc, như hiện nay).</div>
+  <div class="note"><b><span class="n">3</span>Kiểm tra như khi soát 43 bài</b>Đếm trường độ từng ô nhịp, đếm chữ so với nốt. Bấm vào cảnh báo là nhảy tới đúng chỗ (FR-S05).</div>
+  <div class="note"><b><span class="n">4</span>Bước 4 · Video & tệp</b>Dán link YouTube bất kỳ dạng → hiện ảnh thu nhỏ để kiểm tra. Tải PDF gốc (cho tải về), file ghi âm thật (ưu tiên hơn piano).</div>
+</div>
+</section>
+
+<!-- W6 -->
+<section class="screen" id="w6" data-t="W6 · Ghép lời">
+<div class="title"><h1>W6 — Trình ghép lời vào nốt</h1><span>§6.3 · FR-S02</span></div>
+<div class="frame">
+  <aside class="side" data-side="nhac"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Nhạc / Đàn sếu / </span><b>Lời & ghép lời</b><span class="sp"></span><span class="btn">↶ Hoàn tác</span><span class="btn">Huỷ</span><span class="btn p">Áp dụng vào bản nhạc</span></div>
+    <div class="body">
+      <div class="row"><div class="tabs" style="flex:1"><span class="on">Lời 1 ✓</span><span>Lời 2 ⚠ thiếu 3 chữ</span><span>+ Thêm lời</span></div></div>
+      <div class="grid2" style="grid-template-columns:1fr 320px">
+        <div class="card">
+          <h3>Khuông nhạc, cập nhật ngay khi gõ <span class="hint">Bấm vào nốt để nhảy tới chữ</span></h3>
+          <div style="background:#fff;border:1px solid var(--line);border-radius:5px;padding:18px 14px 4px;overflow:hidden">
+            <div class="staff" id="st3"></div>
+          </div>
+          <span class="lbl">Lời (gõ bình thường, mỗi chữ tự rơi vào một nốt)</span>
+          <div class="in mono" style="min-height:130px">[1] Đôi khi suy tư, bao người lính hy sinh
+nơi chiến trường, máu đẫm thân họ chẳng nằm lại nơi đất
+<span style="background:#e2ecfb">đau_</span> ấm. Trong hư vô mênh mông bao sinh linh đã ra đi,
+chợt một ngày thành đàn sếu trắng bay ngang <span style="background:#f8e1df">trời.▮</span></div>
+          <div class="row" style="margin-top:8px;font-size:12.5px"><span class="tag ok">Lời 1: 58 chữ · 58 nốt hát</span><span class="tag w">Ô 9: 1 nốt chưa có chữ</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card"><h3>Ký hiệu khi cần chỉnh</h3>
+            <table style="font-size:12.5px">
+              <tr><td><code>[2]</code></td><td>Bắt đầu lời 2</td></tr>
+              <tr><td><code>chữ_</code></td><td>Ngân thêm 1 nốt (<code>__</code> = 2 nốt)</td></tr>
+              <tr><td><code>+</code></td><td>Bỏ qua 1 nốt (nhạc dạo)</td></tr>
+              <tr><td><code>@17</code></td><td>Nhảy tới ô nhịp 17</td></tr>
+              <tr><td><code>^chữ</code></td><td>Hát cả trên nốt nằm trong luyến</td></tr>
+              <tr><td><code>A*</code></td><td>Ngân tới mốc <code>@</code> kế tiếp</td></tr>
+            </table>
+          </div>
+          <div class="card"><h3>Nút nhanh</h3><div class="row"><span class="btn">Ngân chữ đang chọn ＋1</span><span class="btn">Bỏ qua nốt</span><span class="btn">Chép lời 1 → lời 2</span></div><div class="hint" style="margin-top:6px">Không cần nhớ ký hiệu: bấm nốt rồi bấm nút, ký hiệu tự chèn.</div></div>
+          <div class="card"><h3>Lời để đọc (SEO)</h3><div class="hint">Tự tạo từ lời đã ghép (bỏ ký hiệu), hiện dưới bản nhạc trên site. Sửa tay được.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Đây là công cụ đã dùng cho 43 bài</b>Cú pháp này chính là cách em đã ghép lời cho toàn bộ 43 bài. CMS chỉ thêm phần nhìn trực tiếp và nút bấm.</div>
+  <div class="note"><b><span class="n">2</span>Tô màu chỗ lệch</b>Chữ đỏ là chữ thừa không có nốt. Ô nhịp viền đỏ là còn nốt chưa có chữ.</div>
+  <div class="note"><b><span class="n">3</span>Không phá bản gốc</b>"Áp dụng" tạo một phiên bản MusicXML mới có lời. Bản gốc không lời vẫn giữ để ghép lại khi cần.</div>
+</div>
+</section>
+
+<!-- W7 -->
+<section class="screen" id="w7" data-t="W7 · Chuyên mục & Menu">
+<div class="title"><h1>W7 — Chuyên mục & cấu trúc site</h1><span>FR-T01 → T04</span></div>
+<div class="frame">
+  <aside class="side" data-side="cm"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Cấu trúc / </span><b>Chuyên mục</b><span class="sp"></span><span class="btn p">+ Thêm chuyên mục</span></div>
+    <div class="body">
+      <div class="tabs"><span class="on">Thơ (4)</span><span>Bài viết (5)</span><span>Nhạc · nhóm (3)</span><span>Menu chính</span><span>Chân trang</span></div>
+      <div class="split">
+        <div class="card">
+          <h3>Thứ tự trên site <span class="row"><span class="btn">Huỷ</span><span class="btn p">Lưu thứ tự…</span></span></h3>
+          <div class="draftbar" style="margin-bottom:10px">⚠ Đã đổi thứ tự, <b>chưa áp dụng</b>. Site vẫn hiện thứ tự cũ cho tới khi bấm "Lưu thứ tự".</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="sec"><span class="drag">⋮⋮</span><div class="s"><b>Thơ sáng tác</b><small>/tho/tho-sang-tac · 21 bài</small></div><span class="btn g">↑</span><span class="btn g">↓</span><span class="btn g">✎</span><span class="btn g">⋯</span></div>
+            <div class="sec ch"><span class="drag">⋮⋮</span><div class="s"><b>Phỏng dịch thơ thế giới</b><small>/tho/phong-dich-tho-the-gioi · 10 bài · <span class="tag w">vị trí 4 → 2</span></small></div><span class="btn g">↑</span><span class="btn g">↓</span><span class="btn g">✎</span><span class="btn g">⋯</span></div>
+            <div class="sec ch"><span class="drag">⋮⋮</span><div class="s"><b>Dịch thơ Nga</b><small>/tho/dich-tho-nga · 7 bài · <span class="tag w">vị trí 2 → 3</span></small></div><span class="btn g">↑</span><span class="btn g">↓</span><span class="btn g">✎</span><span class="btn g">⋯</span></div>
+            <div class="sec hid"><span class="drag">⋮⋮</span><div class="s"><b>Thơ thiếu nhi</b> <span class="tag">Đang ẩn</span><small>/tho/tho-thieu-nhi · 0 bài</small></div><span class="btn g">↑</span><span class="btn g">↓</span><span class="btn g">✎</span><span class="btn g">⋯</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Sửa chuyên mục: Dịch thơ Nga</h3>
+          <span class="lbl">Tên <i>*</i></span><div class="in">Dịch thơ Nga</div>
+          <span class="lbl">Đường dẫn</span><div class="in">/tho/<b style="color:var(--ink)">dich-tho-nga</b></div><div class="hint">Đổi đường dẫn: link cũ tự chuyển hướng, menu tự cập nhật.</div>
+          <span class="lbl">Mô tả (hiện đầu trang chuyên mục)</span><div class="in" style="min-height:52px">Những bài thơ Nga em chuyển ngữ…</div>
+          <div class="chk" style="margin-top:8px"><i>☑</i><span>Hiện trên site</span></div>
+          <span class="lbl">Sắp xếp bài trong chuyên mục</span><div class="in">Theo thứ tự tay ▾ (hoặc: mới nhất trước · theo tên)</div>
+          <div class="row" style="margin-top:12px"><span class="btn p">Lưu</span><span class="btn">Sắp xếp bài…</span><span class="sp" style="flex:1"></span><span class="btn d">Xoá chuyên mục…</span></div>
+        </div>
+      </div>
+      <div class="card"><h3>Menu chính (tab "Menu chính")</h3>
+        <div class="row" style="gap:8px">
+          <div class="sec" style="flex:1"><span class="drag">⋮⋮</span><div class="s"><b>Trang chủ</b><small>→ Trang chủ</small></div></div>
+          <div class="sec" style="flex:1"><span class="drag">⋮⋮</span><div class="s"><b>Thơ</b><small>→ Thư viện: Thơ</small></div></div>
+          <div class="sec" style="flex:1"><span class="drag">⋮⋮</span><div class="s"><b>Bài viết</b><small>→ Thư viện: Bài viết</small></div></div>
+          <div class="sec" style="flex:1"><span class="drag">⋮⋮</span><div class="s"><b>Nhạc</b><small>→ Thư viện: Nhạc</small></div></div>
+          <span class="btn">+ Thêm mục: chọn trang / chuyên mục / bài ▾</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Kéo thả không còn lưu ngay</b>Kéo hay bấm ↑↓ chỉ đổi trên màn hình, dòng đổi được tô vàng kèm "vị trí cũ → mới". Bấm "Lưu thứ tự…" thì mở xác nhận (G2, FR-T02, W8-C).</div>
+  <div class="note"><b><span class="n">2</span>Menu chọn đích, không gõ URL</b>Đổi đường dẫn chuyên mục không làm gãy link menu (G10, FR-T04).</div>
+  <div class="note"><b><span class="n">3</span>Xoá an toàn</b>Chuyên mục còn bài thì bắt chọn nơi chuyển bài sang (FR-T03, W8-D).</div>
+</div>
+</section>
+
+<!-- W8 -->
+<section class="screen" id="w8" data-t="W8 · Xác nhận & Trang chủ">
+<div class="title"><h1>W8 — Hộp xác nhận & Trang chủ có bản nháp</h1><span>UX-01 · FR-H01 → H05</span></div>
+<div class="frame">
+  <aside class="side" data-side="home"></aside>
+  <div class="work" style="position:relative">
+    <div class="bar"><span class="crumb">Trang chủ / </span><b>Các section</b><span class="tag ok">Công khai</span><span class="sp"></span><span class="btn">Lịch sử</span><span class="btn">Xem trước</span></div>
+    <div class="body">
+      <div class="draftbar">⚠ <b>3 thay đổi chưa xuất bản</b>: đổi thứ tự 2 section, ẩn "Tin tức". Site vẫn đang hiện bản cũ.<span style="flex:1"></span><span class="btn">Xem trước</span><span class="btn">Huỷ thay đổi…</span><span class="btn p">Xuất bản…</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="sec"><span class="drag">⋮⋮</span><div class="s"><b>Đầu trang</b><small>Lê Tự Minh · "Nghệ thuật là chỗ dựa cho tâm hồn" · ảnh chân dung</small></div><span class="btn g">👁</span><span class="btn">Sửa</span></div>
+        <div class="sec"><span class="drag">⋮⋮</span><div class="s"><b>Chân dung</b><small>3 đoạn văn · 4 nhãn · nút "Đọc tiểu sử đầy đủ"</small></div><span class="btn g">👁</span><span class="btn">Sửa</span></div>
+        <div class="sec ch"><span class="drag">⋮⋮</span><div class="s"><b>Âm nhạc</b><small>Tự lấy 6 bài hát được đánh dấu ★ nổi bật trong Thư viện Nhạc · <span class="tag w">vị trí 4 → 3</span></small></div><span class="btn g">👁</span><span class="btn">Sửa</span></div>
+        <div class="sec ch"><span class="drag">⋮⋮</span><div class="s"><b>Cuộc đời & nghệ thuật</b><small>7 cột mốc · <span class="tag w">vị trí 3 → 4</span></small></div><span class="btn g">👁</span><span class="btn">Sửa</span></div>
+        <div class="sec ch hid"><span class="drag">⋮⋮</span><div class="s"><b>Tin tức</b> <span class="tag w">sẽ ẩn</span><small>4 bài tin</small></div><span class="btn g">🚫</span><span class="btn">Sửa</span></div>
+      </div>
+      <div class="hint">Tóm tắt mỗi section viết thành câu dễ hiểu (FR-H03). Kéo thả, ẩn/hiện chỉ đổi bản nháp (FR-H02).</div>
+      <div class="mgrid">
+        <div class="modalwrap"><div class="modal"><div class="mh">A · Xuất bản trang chủ?</div><div class="mb">Các thay đổi sau sẽ <b>hiện ngay trên letuminh.vn</b>:<ul><li>"Âm nhạc" lên vị trí 3</li><li>"Cuộc đời & nghệ thuật" xuống vị trí 4</li><li>Ẩn section "Tin tức"</li></ul><div class="hint" style="margin-top:8px">Có thể khôi phục bản trước trong Lịch sử.</div></div><div class="mf"><span class="btn">Xem trước</span><span class="btn">Huỷ</span><span class="btn p">Xuất bản</span></div></div></div>
+        <div class="modalwrap"><div class="modal"><div class="mh">B · Gỡ "Đàn sếu" khỏi site?</div><div class="mb">• Trang <code>/nhac/dan-seu</code> sẽ không còn truy cập được.<br>• Bài biến mất khỏi danh sách Nhạc và mục Âm nhạc ở trang chủ.<br>• Nội dung vẫn giữ, có thể xuất bản lại bất cứ lúc nào.</div><div class="mf"><span class="btn">Huỷ</span><span class="btn dd">Gỡ xuống</span></div></div></div>
+        <div class="modalwrap"><div class="modal"><div class="mh">C · Lưu thứ tự chuyên mục Thơ?</div><div class="mb"><table style="font-size:12.5px"><tr><th>Trước</th><th>Sau</th></tr><tr><td>1 Thơ sáng tác</td><td>1 Thơ sáng tác</td></tr><tr><td>2 Dịch thơ Nga</td><td><b>2 Phỏng dịch thơ thế giới</b></td></tr><tr><td>3 Phỏng dịch…</td><td><b>3 Dịch thơ Nga</b></td></tr></table><div class="hint" style="margin-top:6px">Áp dụng ngay cho trang /tho và các nút chuyên mục.</div></div><div class="mf"><span class="btn">Huỷ</span><span class="btn p">Lưu thứ tự</span></div></div></div>
+        <div class="modalwrap"><div class="modal"><div class="mh">D · Xoá chuyên mục "Dịch thơ Nga"?</div><div class="mb">Chuyên mục đang có <b>7 bài thơ</b>. Chuyển các bài này sang:<div class="in" style="margin:6px 0">Thơ sáng tác ▾</div>Gõ <b>Dịch thơ Nga</b> để xác nhận:<div class="in" style="margin-top:6px">▮</div><div class="hint" style="margin-top:6px">Đường dẫn /tho/dich-tho-nga sẽ chuyển hướng tới chuyên mục mới.</div></div><div class="mf"><span class="btn">Huỷ</span><span class="btn dd" style="opacity:.5">Xoá chuyên mục</span></div></div></div>
+      </div>
+    </div>
+    <div class="toast">✓ Đã lưu thứ tự chuyên mục Thơ <a>Hoàn tác</a></div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Trang chủ có bản nháp</b>Sửa, đổi thứ tự, ẩn section đều nằm trong nháp, site chưa đổi. Thanh vàng luôn cho biết còn bao nhiêu thay đổi chưa xuất bản (G1–G3).</div>
+  <div class="note"><b><span class="n">2</span>Hộp xác nhận nói rõ hậu quả</b>Nêu tên đối tượng, liệt kê thay đổi, nói có khôi phục được không. Thay cho <code>window.confirm</code> "Bạn chắc chắn muốn xoá?" (G4).</div>
+  <div class="note"><b><span class="n">3</span>Thao tác nguy hiểm</b>Nút đỏ. Với xoá chuyên mục hay trang thì phải gõ lại tên. Mặc định (phím Enter) là Huỷ.</div>
+  <div class="note"><b><span class="n">4</span>Hoàn tác 8 giây</b>Sau mỗi thao tác ghi có toast kèm nút Hoàn tác (UX-02).</div>
+</div>
+</section>
+
+<!-- W9 -->
+<section class="screen" id="w9" data-t="W9 · Media">
+<div class="title"><h1>W9 — Thư viện media & bộ chọn ảnh</h1><span>FR-M01 → M04</span></div>
+<div class="frame">
+  <aside class="side" data-side="media"></aside>
+  <div class="work">
+    <div class="bar"><span class="crumb">Thư viện media</span><span class="sp"></span><span class="btn p">⬆ Tải lên</span></div>
+    <div class="body">
+      <div class="row"><div class="in" style="flex:1">🔍 Tìm theo tên tệp, mô tả ảnh…</div><div class="in">Loại: Ảnh ▾ (Ảnh · PDF · Bản nhạc · Âm thanh)</div><div class="in">Chưa dùng ở đâu ☐</div></div>
+      <div class="grid2" style="grid-template-columns:1fr 300px">
+        <div class="card">
+          <div class="media">
+            <div><span class="ph">ảnh</span>chan-dung.webp<span>dùng ở 2 nơi</span></div>
+            <div><span class="ph">ảnh</span>song-hong.webp<span>dùng ở 1 nơi</span></div>
+            <div><span class="ph" style="outline:2px solid var(--acc)">ảnh</span><b style="color:var(--ink)">doi-ngo.webp</b><span>dùng ở 1 nơi</span></div>
+            <div><span class="ph">PDF</span>dan-seu.pdf<span>Bài hát: Đàn sếu</span></div>
+            <div><span class="ph">♪ MusicXML</span>dan-seu.mxl<span>Bài hát: Đàn sếu</span></div>
+            <div><span class="ph">ảnh</span>le-ky-niem.webp<span style="color:var(--warn)">chưa dùng</span></div>
+          </div>
+          <div class="drop" style="margin-top:14px">Kéo thả tệp vào đây để tải lên · ảnh tự nén WebP · tối đa 15 MB</div>
+        </div>
+        <div class="card"><h3>doi-ngo.webp</h3>
+          <div class="ph" style="height:150px;position:relative">ảnh<span style="position:absolute;left:58%;top:38%;font-size:18px;color:var(--acc)">✚</span></div>
+          <div class="hint">Chấm ✚ để đặt tâm ảnh. Ảnh tự cắt theo từng khung cho đẹp.</div>
+          <span class="lbl">Mô tả ảnh (SEO)</span><div class="in">Hai người trên cánh đồng ngô</div>
+          <span class="lbl">Xem trước các khung</span>
+          <div class="row" style="gap:6px"><div class="ph" style="width:96px;height:54px">16:9 bìa</div><div class="ph" style="width:44px;height:55px">4:5</div><div class="ph" style="width:54px;height:54px">1:1</div><div class="ph" style="width:80px;height:42px">OG</div></div>
+          <span class="lbl">Đang dùng ở</span><div class="hint">• Bài viết: Dòng sông tình bạn (ảnh bìa)</div>
+          <div class="row" style="margin-top:10px"><span class="btn">Thay ảnh…</span><span class="btn d" style="opacity:.5" title="Không xoá được khi đang dùng">Xoá</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div class="note"><b><span class="n">1</span>Chọn lại ảnh đã có</b>Mọi trường ảnh đều mở thư viện này thay vì bắt tải lại (G7, FR-M02).</div>
+  <div class="note"><b><span class="n">2</span>Kích cỡ ảnh tự động</b>Preset khung 16:9, 4:5, 1:1, OG được cắt theo tâm ảnh (FR-M03). Đây là phần "size" nếu anh muốn nói kích cỡ ảnh.</div>
+  <div class="note"><b><span class="n">3</span>Không xoá nhầm</b>Tệp đang dùng không xoá được. Tệp chưa dùng khi xoá thì vào thùng rác 30 ngày (FR-M04).</div>
+</div>
+</section>
+</main>
+
+<script>
+const SIDE = `<div class="brand"><i></i>Lê Tự Minh</div>
+<a data-k="dash">Bảng điều khiển</a>
+<h6>Nội dung</h6><a data-k="home">Trang chủ <em>3 nháp</em></a>
+<h6>Thư viện</h6><a data-k="tho">Thơ <em>38</em></a><a data-k="bv">Bài viết <em>53</em></a><a data-k="nhac">Nhạc <em>43</em></a>
+<h6>Cấu trúc</h6><a data-k="cm">Chuyên mục</a><a data-k="menu">Menu & chân trang</a>
+<h6>Khác</h6><a data-k="media">Thư viện media</a><a data-k="rev">Chờ duyệt · Lịch sử</a><a data-k="seo">Kiểm tra SEO</a><a data-k="set">Cài đặt</a>`
+document.querySelectorAll('.side').forEach((s) => { s.innerHTML = SIDE; s.querySelector(`[data-k="${s.dataset.side}"]`)?.classList.add('on') })
+
+// Simple staff drawings: [measure boundaries], notes with syllables.
+function staff(id, notes, opts = {}) {
+  const el = document.getElementById(id); if (!el) return
+  const W = el.clientWidth || 800
+  ;(opts.bars || []).forEach(([x, n]) => { el.insertAdjacentHTML('beforeend', `<span class="bl" style="left:${x * W}px"></span><span class="mn" style="left:${x * W + 3}px">${n}</span>`) })
+  ;(opts.bad || []).forEach(([a, b]) => el.insertAdjacentHTML('beforeend', `<span class="mbad" style="left:${a * W}px;width:${(b - a) * W}px"></span>`))
+  notes.forEach(([x, y, s, bad]) => el.insertAdjacentHTML('beforeend', `<span class="nt" style="left:${x * W}px;top:${y}px"></span>${s ? `<span class="sy${bad ? ' x' : ''}" style="left:${x * W}px">${s}</span>` : ''}`))
+}
+const run = () => {
+  document.querySelectorAll('.staff').forEach((s) => (s.innerHTML = ''))
+  const w1 = 'Đôi khi suy tư, bao người lính hy sinh'.split(' ')
+  staff('st1', w1.map((s, i) => [0.06 + i * 0.1, 22 + ((i * 7) % 4) * 4.5, s]), { bars: [[0.03, 1], [0.37, 2], [0.68, 3]] })
+  const w2 = 'nơi chiến trường, máu đẫm thân họ chẳng nằm'.split(' ')
+  staff('st2', w2.map((s, i) => [0.06 + i * 0.1, 18 + ((i * 5) % 4) * 4.5, s]), { bars: [[0.03, 4], [0.47, 5], [0.88, 6]] })
+  const w3 = ['chợt', 'một', 'ngày', 'thành', 'đàn', 'sếu', 'trắng', 'bay', 'ngang', '', 'trời.']
+  staff('st3', w3.map((s, i) => [0.05 + i * 0.085, 20 + ((i * 3) % 4) * 4.5, s, false]).concat([[0.98, 26, '', false]]), { bars: [[0.02, 7], [0.36, 8], [0.7, 9]], bad: [[0.71, 0.99]] })
+}
+
+const screens = [...document.querySelectorAll('.screen')]
+const nav = document.getElementById('nav')
+screens.forEach((s) => nav.insertAdjacentHTML('beforeend', `<a href="#${s.id}">${s.dataset.t}</a>`))
+const show = () => {
+  const id = location.hash.slice(1) || 'w1'
+  screens.forEach((s) => s.classList.toggle('on', s.id === id))
+  nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.hash === '#' + id))
+  requestAnimationFrame(run)
+}
+addEventListener('hashchange', show)
+addEventListener('resize', run)
+addEventListener('keydown', (e) => {
+  const i = screens.findIndex((s) => s.classList.contains('on'))
+  if (e.key === 'ArrowRight' && i < screens.length - 1) location.hash = screens[i + 1].id
+  if (e.key === 'ArrowLeft' && i > 0) location.hash = screens[i - 1].id
+})
+show()
+</script>
+</body>
+</html>

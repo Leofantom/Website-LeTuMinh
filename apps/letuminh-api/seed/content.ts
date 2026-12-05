@@ -33,8 +33,7 @@ export const PAGE = {
 
 export const BLOCKS: SeedBlock[] = [
   { key: 'menu', type: 'site_nav', label: 'Menu', contents: [
-    nav('Chân dung', '#chandung'), nav('Cuộc đời & Nghệ thuật', '#cuocdoi'), nav('Âm nhạc', '#amnhac'), nav('Thơ ca & văn học', '#thoca'),
-    nav('Trách nhiệm cộng đồng', '#trachnhiem'), nav('Tin tức', '#tintuc'), nav('Thư viện khoảnh khắc', '#luu'),
+    nav('Thơ', '/tho'), nav('Bài viết', '/bai-viet'), nav('Nhạc', '/nhac'),
   ] },
   { key: 'dau-trang', type: 'home_hero', label: 'Đầu trang', contents: [
     ['hero', { name: v('Lê Tự Minh'), quote: v('Nghệ thuật là chỗ dựa cho'), highlight: v('tâm hồn'), caption: v('Quan niệm nghệ thuật'), description: PAGE.metaDescription, ...button('Khám phá hành trình', '#cuocdoi'), ...image('hero', 'Lê Tự Minh') }],
@@ -58,20 +57,20 @@ export const BLOCKS: SeedBlock[] = [
   ] },
   { key: 'am-nhac', type: 'music', label: 'Âm nhạc', contents: [
     head('Âm nhạc', 'Những giai\nđiệu từ trái tim', 'Sáng tác, dịch lời và những bản trình biểu diễn mang theo ký ức, niềm tin và tình yêu con người.'),
-    ['music_settings', { ...button('Khám phá tác phẩm', '#thoca'), collectionLabel: v('Tuyển tập'), countUnit: v('TÁC PHẨM') }],
+    ['music_settings', { ...button('Khám phá tác phẩm', '/nhac'), collectionLabel: v('Tuyển tập'), countUnit: v('TÁC PHẨM') }],
     track(1, 'Hồi sinh', 'Ca khúc sáng tác', 'Bài hát mang thông điệp về niềm tin và sức sống', '50% 45%'),
     track(2, 'Về bên mẹ', 'Ca khúc sáng tác', 'Giai điệu của nỗi nhớ và lòng biết ơn dành cho mẹ', '45% 50%'),
     track(3, 'Cùng bước tới vinh quang', 'Ca khúc sáng tác', 'Khúc ca của niềm tin và khát vọng cùng nhau tiến bước', '50% 60%'),
     track(4, 'Đàn sếu', 'Dịch lời Việt', 'Ca khúc Nga được chuyển ngữ sang tiếng Việt', '50% 30%'),
     track(5, 'Ôi con sông Vàm Cỏ', 'Ca khúc sáng tác', 'Hình ảnh dòng sông quê hương trong ký ức', '50% 70%'),
     track(6, 'Tổ quốc ơi, ta mãi yêu người', 'Ca khúc sáng tác', 'Lời tri ân dành cho đất nước và những người giữ biển đảo', '20% 40%'),
-    ['button', button('Kho âm nhạc nguồn', '#luu')],
+    ['button', button('Kho âm nhạc nguồn', '/nhac')],
   ] },
   { key: 'tho-ca', type: 'poetry', label: 'Thơ ca & văn học', contents: [
     head('Thơ ca & văn học', 'Nơi cảm xúc\nthành thi ca', 'Từ những vần thơ về gia đình, cội nguồn, tình bạn đến nỗi nhớ nước Nga và những suy ngẫm về cuộc đời, thơ ca Lê Tự Minh luôn giữ cho mạch cảm xúc riêng trong hành trình sáng tạo của ông.'),
     ['poem_settings', { label: v('BÀI THƠ') }],
     poem('Nhà em ở lưng đồi', 'Thơ sáng tác'), poem('Nước Nga – Tổ quốc tôi', 'Thơ'), poem('Về con', 'Thơ sáng tác'), poem('Trở về', 'Thơ có tuyển tập'),
-    ['featured_poem', { label: v('TÁC PHẨM NỔI BẬT'), title: v('Nhà em ở\nlưng đồi'), text: v('Những hình ảnh thân thuộc gợi nhớ tuổi thơ và tình cảm với miền núi được ghi lại trong một bài thơ của Lê Tự Minh.'), footerText: v('Link bài thơ'), ...button('Đọc toàn bài', '#'), ...image('poem', 'Nhà em ở lưng đồi') }],
+    ['featured_poem', { label: v('TÁC PHẨM NỔI BẬT'), title: v('Nhà em ở\nlưng đồi'), text: v('Những hình ảnh thân thuộc gợi nhớ tuổi thơ và tình cảm với miền núi được ghi lại trong một bài thơ của Lê Tự Minh.'), footerText: v('Link bài thơ'), ...button('Đọc toàn bài', '/tho/tho-sang-tac#nha-em-o-lung-doi'), ...image('poem', 'Nhà em ở lưng đồi') }],
   ] },
   { key: 'trach-nhiem', type: 'community', label: 'Trách nhiệm cộng đồng', contents: [
     head('Trách nhiệm cộng đồng', 'Những giá trị được sẻ chia', 'Trách nhiệm cộng đồng là sự tiếp nối của tình yêu con người và nghệ thuật. Từ văn hoá, giáo dục đến đồng hành cùng nỗ lực bảo tồn di sản âm nhạc Việt Nam trong kỷ nguyên số.'),
@@ -96,7 +95,7 @@ export const BLOCKS: SeedBlock[] = [
   ] },
   { key: 'chan-trang', type: 'site_footer', label: 'Chân trang', contents: [
     ['footer_about', { name: v('Lê Tự Minh'), text: v('Cuộc đời nghệ thuật, những trải nghiệm, tác phẩm thơ, âm nhạc và hành trình sẻ chia nhân văn.') }],
-    ['footer_column', { label: v('KHÁM PHÁ'), links: [link('Cuộc đời & Nghệ thuật', '#cuocdoi'), link('Âm nhạc', '#amnhac'), link('Thơ ca & Văn học', '#thoca'), link('Trách nhiệm cộng đồng', '#trachnhiem')] }],
+    ['footer_column', { label: v('KHÁM PHÁ'), links: [link('Cuộc đời & Nghệ thuật', '#cuocdoi'), link('Âm nhạc', '/nhac'), link('Thơ ca', '/tho'), link('Bài viết', '/bai-viet'), link('Trách nhiệm cộng đồng', '#trachnhiem')] }],
     ['footer_column', { label: v('TƯ LIỆU'), links: [link('Góc nhìn & Trải nghiệm', '#luu'), link('Thư viện & Báo chí', '#tintuc'), link('Website cá nhân ↗'), link('Văn hoá Nghệ thuật — IMG ↗')] }],
     ['footer_bottom', { copyright: v('© 2026 Lê Tự Minh. Nội dung tổng hợp từ các nguồn công khai.'), backToTop: v('Về đầu trang ↑') }],
   ] },

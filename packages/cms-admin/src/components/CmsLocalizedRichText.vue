@@ -49,7 +49,7 @@ const isMissing = (locale: string) => props.required && !(props.modelValue?.[loc
     <div :class="['cms-richtext-box', { 'cms-richtext-box--expanded': isExpanded }]">
       <div class="cms-richtext-toolbar">
         <div class="cms-richtext-toolbar__left">
-          <div v-if="!injectedLocale || isExpanded" class="cms-tabs" role="tablist" style="margin-bottom: 0">
+          <div v-if="locales.length > 1 && (!injectedLocale || isExpanded)" class="cms-tabs" role="tablist" style="margin-bottom: 0">
             <button
               v-for="locale in locales"
               :key="locale"

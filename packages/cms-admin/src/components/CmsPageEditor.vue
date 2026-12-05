@@ -10,7 +10,7 @@ import {
 } from '@mini-cms/contracts'
 import { computed, onMounted, ref } from 'vue'
 import type { PageTransition } from '../api/cms-admin-api'
-import { moveItem, useReorder } from '../composables/useReorder'
+import { useSortable } from '../composables/useSortable'
 import { useCmsAdmin } from '../plugin'
 import CmsAuditLogPanel from './CmsAuditLogPanel.vue'
 import CmsBlockDialog from './CmsBlockDialog.vue'
@@ -19,6 +19,7 @@ import CmsErrorBox from './CmsErrorBox.vue'
 import CmsIcon from './CmsIcon.vue'
 import CmsImageField from './CmsImageField.vue'
 import CmsLocalizedInput from './CmsLocalizedInput.vue'
+import CmsOrderBar from './CmsOrderBar.vue'
 import CmsSeoScorePanel from './CmsSeoScorePanel.vue'
 
 const props = defineProps<{ pageId: string }>()
@@ -26,7 +27,7 @@ const emit = defineEmits<{
   preview: [info: { slug: string; token: string; previewPath: string }]
   back: []
 }>()
-const { api, t, uiLocale, confirm, loadRegistry } = useCmsAdmin()
+const { api, t, uiLocale, confirm, loadRegistry, seo: seoEnabled } = useCmsAdmin()
 
 const page = ref<CmsPageDto | null>(null)
 const registry = ref<CmsRegistryDto | null>(null)
@@ -124,9 +125,17 @@ const saveInfo = async () => {
   }
 }
 
+const TRANSITION_CONFIRM: Record<PageTransition, { message: string; confirmLabel: string; danger?: boolean }> = {
+  publish: { message: 'Xuất bản trang này? Người xem website sẽ thấy nội dung hiện tại ngay.', confirmLabel: 'Xuất bản' },
+  unpublish: { message: 'Gỡ trang này khỏi website? Người xem sẽ không truy cập được cho đến khi xuất bản lại.', confirmLabel: 'Gỡ khỏi website', danger: true },
+  archive: { message: 'Lưu trữ trang này? Trang sẽ bị gỡ khỏi website.', confirmLabel: 'Lưu trữ', danger: true },
+}
+
 const transition = async (action: PageTransition) => {
   const p = page.value
   if (!p) return
+  const ask = TRANSITION_CONFIRM[action]
+  if (ask && !(await confirm(ask.message, { title: pickText(p.title, uiLocale), confirmLabel: ask.confirmLabel, danger: ask.danger }))) return
   const updated = await run(() => api.transitionPage(p.id, action))
   if (updated) page.value = updated
 }
@@ -149,25 +158,35 @@ const replaceBlock = (block: CmsBlockDto) => {
   }
 }
 
-const persistBlockOrder = async (blocks: CmsBlockDto[]) => {
+const sortable = useSortable(() => page.value?.blocks ?? [], (b) => b.id)
+const saveBlockOrder = async () => {
   const p = page.value
   if (!p) return
-  const previous = p.blocks
-  page.value = { ...p, blocks }
+  const blocks = sortable.items.value
   const ok = await run(() => api.reorderBlocks(p.id, blocks.map((b) => b.id)))
-  if (!ok && page.value) page.value = { ...page.value, blocks: previous }
+  if (ok !== undefined && page.value) {
+    page.value = { ...page.value, blocks }
+    sortable.reset()
+  }
 }
-const reorder = useReorder((from, to) => {
-  if (page.value) void persistBlockOrder(moveItem(page.value.blocks, from, to))
-})
 
 const toggle = async (block: CmsBlockDto, field: 'isVisible' | 'isFeatured') => {
+  const name = `“${pickText(block.label, uiLocale)}”`
+  const ask =
+    field === 'isVisible'
+      ? block.isVisible
+        ? { message: `Ẩn mục ${name} khỏi website?`, confirmLabel: 'Ẩn mục', danger: true }
+        : { message: `Hiện lại mục ${name} trên website?`, confirmLabel: 'Hiện mục' }
+      : block.isFeatured
+        ? { message: `Bỏ đánh dấu nổi bật cho mục ${name}?`, confirmLabel: 'Bỏ nổi bật' }
+        : { message: `Đánh dấu mục ${name} là nổi bật?`, confirmLabel: 'Đánh dấu' }
+  if (!(await confirm(ask.message, ask))) return
   const updated = await run(() => api.updateBlock(block.id, { [field]: !block[field] }))
   if (updated) replaceBlock(updated)
 }
 
 const removeBlock = async (block: CmsBlockDto) => {
-  if (!page.value || !(await confirm(t('confirmDelete')))) return
+  if (!page.value || !(await confirm(t('confirmDelete'), { confirmLabel: t('delete'), danger: true }))) return
   const ok = await run(() => api.deleteBlock(block.id))
   if (ok && page.value) page.value = { ...page.value, blocks: page.value.blocks.filter((b) => b.id !== block.id) }
 }
@@ -191,7 +210,7 @@ const onBlockSaved = (block: CmsBlockDto) => {
           <span>{{ t('back') }}</span>
         </button>
         <h2>{{ t('pageStructure') }}: {{ pickText(page.title, uiLocale) }}</h2>
-        <span :class="['cms-status', `cms-status--${page.status}`]" :title="page.status">{{ t(`status_${page.status}`) }} · {{ page.status }}</span>
+        <span :class="['cms-status', `cms-status--${page.status}`]">{{ t(`status_${page.status}`) }}</span>
 
         <div class="cms-section-tabs" role="tablist">
           <button
@@ -205,6 +224,7 @@ const onBlockSaved = (block: CmsBlockDto) => {
             {{ t('blocks') }}
           </button>
           <button
+            v-if="seoEnabled"
             type="button"
             role="tab"
             data-action="tab-seo"
@@ -251,7 +271,7 @@ const onBlockSaved = (block: CmsBlockDto) => {
 
       <template v-if="activeTab === 'blocks'">
         <details class="cms-card">
-          <summary>{{ t('pageInfo') }}</summary>
+          <summary>{{ t(seoEnabled ? 'pageInfo' : 'pageInfoBasic') }}</summary>
           <form class="cms-form" @submit.prevent="saveInfo">
             <div class="cms-grid-2">
               <div class="cms-field">
@@ -300,11 +320,8 @@ const onBlockSaved = (block: CmsBlockDto) => {
               </tr>
             </thead>
             <tbody>
-              <template v-for="(block, index) in page.blocks" :key="block.id">
-                <tr
-                  :class="['cms-block-card', { 'cms-block-row--hidden': !block.isVisible, 'cms-drop-target': reorder.over.value === index }]"
-                  v-bind="reorder.dragProps(index)"
-                >
+              <template v-for="(block, index) in sortable.items.value" :key="block.id">
+                <tr :class="['cms-block-card', { 'cms-block-row--hidden': !block.isVisible }]" v-bind="sortable.rowProps(block)">
                   <td>
                     <div style="display: flex; align-items: center; gap: 6px">
                       <button
@@ -317,7 +334,7 @@ const onBlockSaved = (block: CmsBlockDto) => {
                       >
                         <CmsIcon :name="expandedBlocks[block.id] ? 'chevron-down' : 'chevron-right'" :size="14" />
                       </button>
-                      <span class="cms-drag-handle" aria-hidden="true"><CmsIcon name="grip" :size="14" /></span>
+                      <button v-bind="sortable.handleProps(block)" data-action="drag-block"><CmsIcon name="grip" :size="14" /></button>
                       <span class="cms-muted">{{ index + 1 }}</span>
                     </div>
                   </td>
@@ -341,12 +358,6 @@ const onBlockSaved = (block: CmsBlockDto) => {
                   </td>
                   <td class="cms-table__actions">
                     <div class="cms-table__actions-inner">
-                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="move-up" :disabled="index === 0" :aria-label="t('moveUp')" :title="t('moveUp')" @click="reorder.moveUp(index)">
-                        <CmsIcon name="arrow-up" :size="14" />
-                      </button>
-                      <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="move-down" :disabled="index === page.blocks.length - 1" :aria-label="t('moveDown')" :title="t('moveDown')" @click="reorder.moveDown(index, page.blocks.length)">
-                        <CmsIcon name="arrow-down" :size="14" />
-                      </button>
                       <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="toggle-visible" :aria-pressed="block.isVisible" :title="block.isVisible ? t('hidden') : t('visible')" @click="toggle(block, 'isVisible')">
                         <CmsIcon :name="block.isVisible ? 'eye' : 'eye-off'" :size="14" />
                       </button>
@@ -375,9 +386,10 @@ const onBlockSaved = (block: CmsBlockDto) => {
             </tbody>
           </table>
         </div>
+        <CmsOrderBar v-if="sortable.dirty.value" :busy="busy" @save="saveBlockOrder" @cancel="sortable.reset()" />
       </template>
 
-      <div v-else-if="activeTab === 'seo'" class="cms-seo-grid">
+      <div v-else-if="activeTab === 'seo' && seoEnabled" class="cms-seo-grid">
         <div class="cms-seo-main">
           <div class="cms-card cms-form">
             <div class="cms-toolbar" style="border-bottom: 1px solid var(--cms-color-border); padding-bottom: 10px">

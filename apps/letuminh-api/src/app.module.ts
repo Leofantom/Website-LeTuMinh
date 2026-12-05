@@ -8,6 +8,9 @@ import { SessionAuthAdapter } from './auth/session'
 import { MEDIA_DIR, requireEnv } from './env'
 import { PrismaModule, PrismaService } from './prisma'
 import { registry } from './registry'
+import { LibraryAdminController } from './library/library-admin.controller'
+import { LibraryService } from './library/library.service'
+import { LibraryController } from './site/library/library.controller'
 import { SiteController } from './site/site.controller'
 import { DiskStorageAdapter } from './storage/disk-storage.adapter'
 import { MediaController } from './storage/media.controller'
@@ -44,6 +47,7 @@ const createStorage = (): CmsStorageAdapter => {
       }),
     }),
   ],
-  controllers: [AuthController, MediaController, SiteController],
+  controllers: [AuthController, MediaController, SiteController, LibraryController, LibraryAdminController],
+  providers: [LibraryService],
 })
 export class AppModule {}

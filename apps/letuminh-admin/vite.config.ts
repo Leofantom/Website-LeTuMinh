@@ -8,5 +8,5 @@ const api = process.env.API_URL ?? 'http://127.0.0.1:3100'
 export default defineConfig({
   plugins: [vue(), tinymceSelfHost()],
   resolve: { alias: workspaceAlias },
-  server: { port: 5176, strictPort: true, proxy: { '/api': api, '/media': api, '/uploads': api } },
+  server: { port: 5176, strictPort: true, proxy: { '/api': api, '/media': api, '/uploads': api, '/assets': api } },
 })

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { pickText, type CmsBlockDto, type CmsContentDto, type CmsRegistryDto } from '@mini-cms/contracts'
 import { ref } from 'vue'
-import { moveItem, useReorder } from '../composables/useReorder'
+import { useSortable } from '../composables/useSortable'
 import { useCmsAdmin } from '../plugin'
 import CmsContentDialog from './CmsContentDialog.vue'
 import CmsErrorBox from './CmsErrorBox.vue'
 import CmsIcon from './CmsIcon.vue'
+import CmsOrderBar from './CmsOrderBar.vue'
 
 const props = defineProps<{ block: CmsBlockDto; registry: CmsRegistryDto | null }>()
 const emit = defineEmits<{ changed: [contents: CmsContentDto[]] }>()
@@ -32,17 +33,22 @@ const summary = (content: Record<string, unknown>): string => {
   return ''
 }
 
-const persistOrder = async (next: CmsContentDto[]) => {
-  const previous = props.block.contents
-  emit('changed', next)
+const sortable = useSortable(() => props.block.contents, (c) => c.id)
+const savingOrder = ref(false)
+const saveOrder = async () => {
+  const next = sortable.items.value
+  savingOrder.value = true
+  error.value = null
   try {
     await api.reorderContents(props.block.id, next.map((c) => c.id))
+    emit('changed', next)
+    sortable.reset()
   } catch (e) {
     error.value = e
-    emit('changed', previous)
+  } finally {
+    savingOrder.value = false
   }
 }
-const reorder = useReorder((from, to) => void persistOrder(moveItem(props.block.contents, from, to)))
 
 const onSaved = (saved: CmsContentDto) => {
   const exists = props.block.contents.some((c) => c.id === saved.id)
@@ -52,7 +58,7 @@ const onSaved = (saved: CmsContentDto) => {
 }
 
 const remove = async (content: CmsContentDto) => {
-  if (!(await confirm(t('confirmDelete')))) return
+  if (!(await confirm(t('confirmDelete'), { confirmLabel: t('delete'), danger: true }))) return
   try {
     await api.deleteContent(content.id)
     emit('changed', props.block.contents.filter((c) => c.id !== content.id))
@@ -75,25 +81,14 @@ const remove = async (content: CmsContentDto) => {
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="(content, index) in block.contents"
-            :key="content.id"
-            :class="['cms-content-item-row', { 'cms-drop-target': reorder.over.value === index }]"
-            v-bind="reorder.dragProps(index)"
-          >
+          <tr v-for="content in sortable.items.value" :key="content.id" class="cms-content-item-row" v-bind="sortable.rowProps(content)">
             <td>
-              <span class="cms-drag-handle" aria-hidden="true"><CmsIcon name="grip" :size="14" /></span>
+              <button v-bind="sortable.handleProps(content)" data-action="drag-content"><CmsIcon name="grip" :size="14" /></button>
             </td>
             <td><span class="cms-badge">{{ typeLabel(content.contentType) }}</span></td>
             <td class="cms-content-summary">{{ summary(content.content) || '—' }}</td>
             <td class="cms-table__actions">
               <div class="cms-table__actions-inner">
-                <button type="button" class="cms-button cms-button--ghost cms-button--icon" :disabled="index === 0" :aria-label="t('moveUp')" :title="t('moveUp')" @click="reorder.moveUp(index)">
-                  <CmsIcon name="arrow-up" :size="13" />
-                </button>
-                <button type="button" class="cms-button cms-button--ghost cms-button--icon" :disabled="index === block.contents.length - 1" :aria-label="t('moveDown')" :title="t('moveDown')" @click="reorder.moveDown(index, block.contents.length)">
-                  <CmsIcon name="arrow-down" :size="13" />
-                </button>
                 <button type="button" class="cms-button cms-button--ghost cms-button--icon" data-action="edit-content" :title="t('edit')" :aria-label="t('edit')" @click="editing = content">
                   <CmsIcon name="edit" :size="14" />
                 </button>
@@ -117,6 +112,7 @@ const remove = async (content: CmsContentDto) => {
         </tbody>
       </table>
     </div>
+    <CmsOrderBar v-if="sortable.dirty.value" :busy="savingOrder" @save="saveOrder" @cancel="sortable.reset()" />
     <CmsErrorBox :error="error" style="margin-top: 8px" />
     <CmsContentDialog v-if="editing || creating" :block="block" :content="editing" @saved="onSaved" @close="editing = null; creating = false" />
   </div>

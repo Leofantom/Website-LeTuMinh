@@ -9,3 +9,4 @@ allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
   vue-demi: false
+  gl: false

@@ -76,7 +76,7 @@ const create = async () => {
 }
 
 const remove = async (item: CmsPageSummaryDto) => {
-  if (!(await confirm(t('confirmDelete')))) return
+  if (!(await confirm(t('confirmDelete'), { confirmLabel: t('delete'), danger: true }))) return
   try {
     await api.deletePage(item.id)
     await load()

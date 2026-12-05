@@ -90,8 +90,7 @@ Giữ **cả 2 terminal** mở trong lúc dùng (terminal 1 chạy API, terminal
 
 Sau đó mở trình duyệt:
 
-- `http://localhost:5176/admin/pages`: danh sách trang. Bấm **Mở** để biên tập: thêm khối, thêm nội dung, kéo thả sắp xếp, ẩn/hiện, soạn rich text bằng TinyMCE, upload ảnh, **Xem trước**, **Xuất bản**.
-- `http://localhost:5176/admin/seo-checker`: trang **Kiểm tra SEO**, chấm điểm SEO cho trang.
+- `http://localhost:5176/admin`: trang quản trị (tài khoản đặt bằng `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `apps/letuminh-api/.env`). Có Trang chủ, Thơ, Bài viết, Nhạc, Chuyên mục; soạn bằng TinyMCE, kéo thả sắp xếp, **Xem trước**, **Lưu & đăng**.
 - `http://localhost:5176/p/trang-chu`: trang public render bằng `@mini-cms/sdk`, có chuyển ngôn ngữ VI/EN.
 
 **Lần sau chạy lại** (không cần clone, cài, migrate hay seed nữa):

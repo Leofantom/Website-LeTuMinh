@@ -14,7 +14,7 @@ const same = (a: string, b: string) => timingSafeEqual(sha(a), sha(b))
 
 export const checkCredentials = (email: string, password: string): boolean => {
   const emailOk = same(email.trim().toLowerCase(), requireEnv('ADMIN_EMAIL').toLowerCase())
-  const passwordOk = same(password, requireEnv('ADMIN_PASSWORD', 12))
+  const passwordOk = same(password, requireEnv('ADMIN_PASSWORD', 8))
   return emailOk && passwordOk
 }
 

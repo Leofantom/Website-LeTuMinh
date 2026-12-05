@@ -89,3 +89,74 @@ model CmsAuditLog {
   @@index([actorId, createdAt(sort: Desc)])
   @@map("cms_audit_logs")
 }
+
+// Thư viện Thơ / Bài viết / Nhạc của website Lê Tự Minh.
+// kind: 'poem' | 'article' | 'song'
+
+model LibSection {
+  kind      String   @id @db.Text
+  title     String   @db.Text
+  intro     String   @default("") @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("lib_sections")
+}
+
+model LibCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  kind         String   @db.Text
+  slug         String   @db.Text
+  title        String   @db.Text
+  description  String   @default("") @db.Text
+  displayOrder Int      @default(0) @map("display_order")
+  isVisible    Boolean  @default(true) @map("is_visible")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entries LibEntry[]
+
+  @@unique([kind, slug])
+  @@index([kind, displayOrder])
+  @@map("lib_categories")
+}
+
+model LibEntry {
+  id           String    @id @default(uuid()) @db.Uuid
+  kind         String    @db.Text
+  categoryId   String    @map("category_id") @db.Uuid
+  slug         String    @db.Text
+  title        String    @db.Text
+  status       String    @default("draft") @db.Text // 'draft' | 'published'
+  displayOrder Int       @default(0) @map("display_order")
+  date         String?   @db.Text // 'YYYY-MM-DD' | 'YYYY-MM' | 'YYYY'
+  body         String    @default("") @db.Text // HTML (poem, article)
+  data         Json      @default("{}")
+  scoreBase    String?   @map("score_base") @db.Text // MusicXML as uploaded (song)
+  score        String?   @db.Text // MusicXML with the lyrics applied (song)
+  publishedAt  DateTime? @map("published_at") @db.Timestamptz(3)
+  createdBy    String    @map("created_by") @db.Uuid
+  updatedBy    String    @map("updated_by") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category  LibCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  revisions LibRevision[]
+
+  @@unique([kind, slug])
+  @@index([kind, status])
+  @@index([categoryId, displayOrder])
+  @@map("lib_entries")
+}
+
+model LibRevision {
+  id        String   @id @default(uuid()) @db.Uuid
+  entryId   String   @map("entry_id") @db.Uuid
+  snapshot  Json
+  actorId   String   @map("actor_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  entry LibEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([entryId, createdAt(sort: Desc)])
+  @@map("lib_revisions")
+}

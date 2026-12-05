@@ -1,4 +1,4 @@
-// Combine the playground datasource/generator with the @mini-cms/schema fragment → prisma/schema.prisma
+// Combine datasource/generator, the @mini-cms/schema fragment and the site's own models → prisma/schema.prisma
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
@@ -16,5 +16,6 @@ datasource db {
 }
 
 `
-writeFileSync('prisma/schema.prisma', header + fragment)
+const library = readFileSync('prisma/library.prisma', 'utf8')
+writeFileSync('prisma/schema.prisma', header + fragment + '\n' + library)
 console.log('Đã ghi prisma/schema.prisma')

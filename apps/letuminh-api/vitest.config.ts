@@ -20,6 +20,8 @@ export default defineProject({
       CMS_PREVIEW_SECRET: 'test-preview-secret-0123456789-abcdef',
     },
     testTimeout: 30000,
+    // Both e2e files share the test database.
+    fileParallelism: false,
     hookTimeout: 60000,
   },
 })

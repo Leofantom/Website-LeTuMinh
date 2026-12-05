@@ -21,8 +21,18 @@ export interface CmsAdminOptions {
   /** Admin UI language (button labels, messages). Default 'vi'. */
   uiLocale?: string
   messages?: CmsAdminMessages
-  /** Delete confirmation dialog. Default window.confirm. */
-  confirm?: (message: string) => boolean | Promise<boolean>
+  /** Confirmation for deletes and other actions that change the live site. Default window.confirm. */
+  confirm?: (message: string, options?: CmsConfirmOptions) => boolean | Promise<boolean>
+  /** Show the SEO check tab in the page editor. Default true. */
+  seo?: boolean
+}
+
+export interface CmsConfirmOptions {
+  title?: string
+  /** Label of the confirming button. */
+  confirmLabel?: string
+  /** Style the confirming button as destructive. */
+  danger?: boolean
 }
 
 export interface CmsAdminContext {
@@ -31,7 +41,8 @@ export interface CmsAdminContext {
   editors: Record<string, Component>
   uiLocale: string
   t: (key: string) => string
-  confirm: (message: string) => Promise<boolean>
+  confirm: (message: string, options?: CmsConfirmOptions) => Promise<boolean>
+  seo: boolean
   /** Registry loaded once and shared. */
   loadRegistry: () => Promise<CmsRegistryDto>
 }
@@ -53,7 +64,8 @@ export const createCmsAdmin = (options: CmsAdminOptions) => {
     editors: options.editors ?? {},
     uiLocale: options.uiLocale ?? 'vi',
     t: createTranslator(options.uiLocale ?? 'vi', options.messages),
-    confirm: async (message) => (options.confirm ? options.confirm(message) : window.confirm(message)),
+    confirm: async (message, confirmOptions) => (options.confirm ? options.confirm(message, confirmOptions) : window.confirm(message)),
+    seo: options.seo ?? true,
     loadRegistry: () => {
       registry ??= api.registry().catch((error: unknown) => {
         registry = null

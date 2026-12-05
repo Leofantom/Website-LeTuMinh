@@ -1,31 +1,30 @@
 <script setup lang="ts">
-import { CmsIcon, useCmsAdmin } from '@mini-cms/admin'
-import { pickText, type CmsPageSummaryDto } from '@mini-cms/contracts'
-import { computed, onMounted, ref, watch } from 'vue'
+import { CmsIcon } from '@mini-cms/admin'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import DialogHost from './components/DialogHost.vue'
 import LoginForm from './LoginForm.vue'
 import { authenticated, checkSession, logout, SITE_URL } from './session'
 
 const route = useRoute()
-const { api, uiLocale } = useCmsAdmin()
-
 const collapsed = ref(false)
-const navPages = ref<CmsPageSummaryDto[]>([])
+const pageTitle = computed(() => {
+  const section = NAV.find((item) => route.params.section && item.to === `/admin/${String(route.params.section)}`)
+  if (section) return route.params.id ? `${section.label} · ${route.params.id === 'moi' ? 'Thêm mới' : 'Biên tập'}` : section.label
+  return (route.meta.title as string | undefined) ?? 'Quản trị'
+})
 
-const pageTitle = computed(() => (route.meta.title as string | undefined) ?? 'Quản trị')
-
-const loadNavPages = async () => {
-  if (!authenticated.value) return
-  try {
-    const res = await api.listPages({ page: 1, limit: 50 })
-    navPages.value = res.items
-  } catch {
-    navPages.value = []
-  }
-}
+const NAV: { to: string; label: string; icon: 'sliders' | 'globe' | 'edit' | 'archive'; exact?: boolean }[] = [
+  { to: '/admin', label: 'Tổng quan', icon: 'sliders', exact: true },
+  { to: '/admin/trang-chu', label: 'Trang chủ', icon: 'globe' },
+  { to: '/admin/tho', label: 'Thơ', icon: 'edit' },
+  { to: '/admin/bai-viet', label: 'Bài viết', icon: 'edit' },
+  { to: '/admin/nhac', label: 'Nhạc', icon: 'edit' },
+  { to: '/admin/chuyen-muc', label: 'Chuyên mục', icon: 'archive' },
+]
+const active = (item: (typeof NAV)[number]) => (item.exact ? route.path === item.to : route.path === item.to || route.path.startsWith(`${item.to}/`))
 
 onMounted(() => checkSession().catch(() => (authenticated.value = false)))
-watch([() => route.fullPath, authenticated], loadNavPages)
 </script>
 
 <template>
@@ -42,32 +41,15 @@ watch([() => route.fullPath, authenticated], loadNavPages)
 
       <nav class="pg-sidebar__nav">
         <div class="pg-nav-group">
-          <div v-if="!collapsed" class="pg-nav-group__label">Quản lý trang</div>
-          <RouterLink to="/admin/pages" class="pg-nav-item" active-class="pg-nav-item--active">
-            <CmsIcon name="sliders" :size="16" />
-            <span v-if="!collapsed">Tất cả trang</span>
-          </RouterLink>
-          <RouterLink
-            v-for="p in navPages"
-            :key="p.id"
-            :to="`/admin/pages/${p.id}`"
-            class="pg-nav-item"
-            active-class="pg-nav-item--active"
-          >
-            <CmsIcon name="edit" :size="15" />
-            <span v-if="!collapsed">{{ pickText(p.title, uiLocale) || p.slug }}</span>
+          <RouterLink v-for="item in NAV" :key="item.to" :to="item.to" :class="['pg-nav-item', { 'pg-nav-item--active': active(item) }]" :title="collapsed ? item.label : undefined">
+            <CmsIcon :name="item.icon" :size="16" />
+            <span v-if="!collapsed">{{ item.label }}</span>
           </RouterLink>
         </div>
-
         <div class="pg-nav-group">
-          <div v-if="!collapsed" class="pg-nav-group__label">Công cụ SEO &amp; Xem thử</div>
-          <RouterLink to="/admin/seo-checker" class="pg-nav-item" active-class="pg-nav-item--active">
-            <CmsIcon name="search" :size="16" />
-            <span v-if="!collapsed">Kiểm tra SEO</span>
-          </RouterLink>
-          <a :href="SITE_URL" target="_blank" rel="noopener" class="pg-nav-item">
-            <CmsIcon name="globe" :size="16" />
-            <span v-if="!collapsed">Xem website</span>
+          <a :href="SITE_URL" target="_blank" rel="noopener" class="pg-nav-item" :title="collapsed ? 'Xem website' : undefined">
+            <CmsIcon name="eye" :size="16" />
+            <span v-if="!collapsed">Xem website ↗</span>
           </a>
         </div>
       </nav>
@@ -83,8 +65,9 @@ watch([() => route.fullPath, authenticated], loadNavPages)
     <div class="pg-workspace">
       <header class="pg-topbar">
         <div class="pg-topbar__left">
-          <span class="pg-breadcrumb-muted">CMS</span>
-          <span class="pg-breadcrumb-sep">/</span>
+          <nav class="lt-mobile-nav">
+            <RouterLink v-for="item in NAV" :key="item.to" :to="item.to" :class="{ on: active(item) }">{{ item.label }}</RouterLink>
+          </nav>
           <strong class="pg-topbar__title">{{ pageTitle }}</strong>
         </div>
         <button type="button" class="cms-button cms-button--ghost" @click="logout">Đăng xuất</button>
@@ -94,4 +77,5 @@ watch([() => route.fullPath, authenticated], loadNavPages)
       </main>
     </div>
   </div>
+  <DialogHost />
 </template>

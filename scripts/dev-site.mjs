@@ -13,7 +13,7 @@ const children = [
   run('letuminh-api', ['node_modules/tsx/dist/cli.mjs', 'src/main.ts']),
   run('letuminh-admin', [resolve(root, 'node_modules/vite/bin/vite.js')]),
 ]
-console.log('\nQuản trị: http://localhost:5176/admin/pages\n')
+console.log('\nQuản trị: http://localhost:5176/admin\n')
 
 let stopping = false
 const stop = () => {

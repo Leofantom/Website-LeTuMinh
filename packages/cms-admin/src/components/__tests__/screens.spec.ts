@@ -99,16 +99,57 @@ describe('CmsPageList', () => {
 })
 
 describe('CmsPageEditor', () => {
-  const mountEditor = (api = fakeApi({ getPage: vi.fn(async () => page()) })) =>
-    ({ api, w: mount(CmsPageEditor, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api)], stubs: { teleport: true } } }) })
+  const mountEditor = (api = fakeApi({ getPage: vi.fn(async () => page()) }), confirm = vi.fn(() => true)) =>
+    ({ api, confirm, w: mount(CmsPageEditor, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api, { confirm })], stubs: { teleport: true } } }) })
+  const titles = (w: ReturnType<typeof mountEditor>['w']) => w.findAll('.cms-block-card__title').map((n) => n.text())
 
-  it('hiển thị block theo thứ tự; nút xuống gọi reorderBlocks đúng thứ tự mới', async () => {
+  it('đổi thứ tự bằng tay nắm: chỉ lưu khi bấm Lưu thứ tự, Huỷ thì trả lại', async () => {
     const { api, w } = mountEditor(fakeApi({ getPage: vi.fn(async () => page()), reorderBlocks: vi.fn(async () => ({ items: [] })) }))
     await flushPromises()
-    expect(w.findAll('.cms-block-card__title').map((n) => n.text())).toEqual(['Khối a', 'Khối b', 'Khối c'])
-    await w.findAll('[data-action="move-down"]')[0]!.trigger('click')
+    expect(titles(w)).toEqual(['Khối a', 'Khối b', 'Khối c'])
+    expect(w.find('[data-action="move-down"]').exists()).toBe(false)
+    await w.findAll('[data-action="drag-block"]')[0]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(titles(w)).toEqual(['Khối b', 'Khối a', 'Khối c'])
+    expect(api.reorderBlocks).not.toHaveBeenCalled()
+    await w.find('[data-action="order-cancel"]').trigger('click')
+    expect(titles(w)).toEqual(['Khối a', 'Khối b', 'Khối c'])
+    expect(w.find('.cms-order-bar').exists()).toBe(false)
+
+    await w.findAll('[data-action="drag-block"]')[2]!.trigger('keydown', { key: 'ArrowUp' })
+    await w.find('[data-action="order-save"]').trigger('click')
     await flushPromises()
-    expect(api.reorderBlocks).toHaveBeenCalledWith('p1', ['b', 'a', 'c'])
+    expect(api.reorderBlocks).toHaveBeenCalledWith('p1', ['a', 'c', 'b'])
+    expect(titles(w)).toEqual(['Khối a', 'Khối c', 'Khối b'])
+    expect(w.find('.cms-order-bar').exists()).toBe(false)
+  })
+
+  it('kéo thả bằng tay nắm sắp xếp lại các dòng', async () => {
+    const { w } = mountEditor()
+    await flushPromises()
+    const rows = () => w.findAll('tr.cms-block-card')
+    await w.findAll('[data-action="drag-block"]')[0]!.trigger('mousedown')
+    await rows()[0]!.trigger('dragstart', { dataTransfer: { setData: () => undefined } })
+    await rows()[2]!.trigger('dragover')
+    await rows()[2]!.trigger('dragend')
+    expect(titles(w)).toEqual(['Khối b', 'Khối c', 'Khối a'])
+    expect(w.find('.cms-order-bar').exists()).toBe(true)
+  })
+
+  it('không xuất bản khi người dùng huỷ hộp xác nhận', async () => {
+    const api = fakeApi({ getPage: vi.fn(async () => page()), transitionPage: vi.fn(async () => page({ status: 'published' })) })
+    const { w, confirm } = mountEditor(api, vi.fn(() => false))
+    await flushPromises()
+    await w.find('[data-action="publish"]').trigger('click')
+    await flushPromises()
+    expect(confirm).toHaveBeenCalled()
+    expect(api.transitionPage).not.toHaveBeenCalled()
+  })
+
+  it('ẩn tab SEO khi tắt tính năng', async () => {
+    const api = fakeApi({ getPage: vi.fn(async () => page()) })
+    const w = mount(CmsPageEditor, { props: { pageId: 'p1' }, global: { plugins: [pluginWith(api, { seo: false })] } })
+    await flushPromises()
+    expect(w.find('[data-action="tab-seo"]').exists()).toBe(false)
   })
 
   it('publish gọi transitionPage và cập nhật trạng thái', async () => {
@@ -118,7 +159,7 @@ describe('CmsPageEditor', () => {
     await w.find('[data-action="publish"]').trigger('click')
     await flushPromises()
     expect(api.transitionPage).toHaveBeenCalledWith('p1', 'publish')
-    expect(w.find('.cms-status').text()).toContain('published')
+    expect(w.find('.cms-status').text()).toBe('Đã xuất bản')
     expect(w.find('[data-action="unpublish"]').exists()).toBe(true)
   })
 

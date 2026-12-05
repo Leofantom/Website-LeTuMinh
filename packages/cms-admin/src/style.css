@@ -686,3 +686,36 @@
   padding: 7px 10px;
   white-space: nowrap;
 }
+
+/* Drag-to-reorder: only the handle starts a drag; the new order waits in an order bar until saved. */
+button.cms-drag-handle {
+  border: 0;
+  background: none;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: grab;
+  color: var(--cms-color-muted);
+  display: inline-flex;
+}
+button.cms-drag-handle:hover,
+button.cms-drag-handle:focus-visible { background: var(--cms-color-surface-hover); color: var(--cms-color-text); }
+button.cms-drag-handle:active { cursor: grabbing; }
+.cms-row--dragging { opacity: 0.45; }
+.cms-row--dragging td { background: var(--cms-color-primary-fill); }
+.cms-order-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 10px 12px 10px 16px;
+  border-radius: 10px;
+  background: #1f2a37;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+  font-weight: 500;
+}
+.cms-order-bar .cms-button--ghost { color: #fff; }
+.cms-order-bar .cms-button--ghost:hover { background: rgba(255, 255, 255, 0.12); }

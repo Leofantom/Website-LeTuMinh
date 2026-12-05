@@ -7,7 +7,7 @@
    - Website: http://localhost:3100
    - Quản trị: http://localhost:5176 (email và mật khẩu trong `apps/letuminh-api/.env`)
 
-Đổi mật khẩu: sửa `ADMIN_PASSWORD` trong `.env` (từ 12 ký tự), đổi luôn `SESSION_SECRET` để đăng xuất mọi thiết bị, rồi chạy lại `start.cmd`.
+Đổi mật khẩu: sửa `ADMIN_PASSWORD` trong `.env` (từ 8 ký tự; tên đăng nhập là `ADMIN_EMAIL`), đổi luôn `SESSION_SECRET` để đăng xuất mọi thiết bị, rồi chạy lại `start.cmd`.
 
 ## Cấu trúc
 

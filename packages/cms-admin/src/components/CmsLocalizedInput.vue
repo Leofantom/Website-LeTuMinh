@@ -42,7 +42,7 @@ const isMissing = (locale: string) => props.required && !(props.modelValue?.[loc
 
 <template>
   <div class="cms-localized-input">
-    <div v-if="!injectedLocale" class="cms-tabs" role="tablist">
+    <div v-if="!injectedLocale && locales.length > 1" class="cms-tabs" role="tablist">
       <button
         v-for="locale in locales"
         :key="locale"

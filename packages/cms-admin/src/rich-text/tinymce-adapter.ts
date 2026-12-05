@@ -57,10 +57,11 @@ export const tinymceAdapter = (options: TinymceAdapterOptions): RichTextEditorAd
       const failed = ref<string | null>(null)
       let lastEmitted = props.modelValue
       let destroyed = false
+      let loading = false
 
       const emitContent = () => {
         // TinyMCE fires SetContent while initializing; emitting then would wipe the stored content.
-        if (!editor.value) return
+        if (!editor.value || loading) return
         const html = editor.value.getContent()
         if (html === lastEmitted) return
         lastEmitted = html
@@ -110,16 +111,26 @@ export const tinymceAdapter = (options: TinymceAdapterOptions): RichTextEditorAd
           return
         }
         editor.value = instance ?? null
-        editor.value?.setContent(props.modelValue)
+        if (editor.value) {
+          // Loading the stored HTML is not an edit: TinyMCE's normalized copy must not mark the form as changed.
+          loading = true
+          editor.value.setContent(props.modelValue)
+          loading = false
+          lastEmitted = editor.value.getContent()
+        }
         if (props.disabled) editor.value?.mode?.set('readonly')
       })
 
       watch(
         () => props.modelValue,
         (value) => {
-          if (!editor.value || value === editor.value.getContent()) return
-          lastEmitted = value
+          // Our own emits come back here a tick later, after more typing: re-setting them would
+          // overwrite the newest keystrokes and move the caret to the start. Only external changes are applied.
+          if (!editor.value || value === lastEmitted || value === editor.value.getContent()) return
+          loading = true
           editor.value.setContent(value)
+          loading = false
+          lastEmitted = editor.value.getContent()
         },
       )
       watch(
