@@ -4,6 +4,7 @@
 # (mkdir -p .data && tar -xzf letuminh-data.tar.gz -C .data), then run this script.
 set -euo pipefail
 cd "$(dirname "$0")"
+ROOT="$PWD"
 
 if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)' 2>/dev/null; then
   echo "Cần Node.js 22.13 trở lên (máy đang có: $(node -v 2>/dev/null || echo 'chưa cài'))."
@@ -13,7 +14,7 @@ if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.e
 fi
 
 npm install --prefix tools --no-audit --no-fund
-pnpm() { node "$PWD/tools/node_modules/pnpm/bin/pnpm.mjs" "$@"; }
+pnpm() { node "$ROOT/tools/node_modules/pnpm/bin/pnpm.mjs" "$@"; }
 
 pnpm install
 node scripts/init-env.mjs
