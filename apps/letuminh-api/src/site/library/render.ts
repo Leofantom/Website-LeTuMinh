@@ -8,9 +8,9 @@ type Crumb = [label: string, href?: string]
 
 const NAV: [string, string][] = [
   ['/', 'Trang chủ'],
-  ['/tho', 'Thơ'],
+  ['/tho', 'Thơ ca'],
   ['/bai-viet', 'Bài viết'],
-  ['/nhac', 'Nhạc'],
+  ['/nhac', 'Nhạc phẩm'],
 ]
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -58,7 +58,7 @@ ${p.body}
   <div><b>Lê Tự Minh</b><p>Doanh nhân, nhạc sĩ, người viết. Thơ, bài viết và âm nhạc được lưu giữ tại đây.</p></div>
   <div><small>KHÁM PHÁ</small>${NAV.slice(1).map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
   <div><small>TRANG CHỦ</small><a href="/#chandung">Chân dung</a><a href="/#cuocdoi">Cuộc đời</a><a href="/#amnhac">Âm nhạc</a></div>
-</div><div class="cp"><span>© ${new Date().getFullYear()} Lê Tự Minh</span><a href="#top">Lên đầu trang ↑</a></div></div></footer>
+</div><div class="cp"><span>© ${new Date().getFullYear()} Lê Tự Minh</span><span class="end"><a class="login" href="/admin">Đăng nhập</a><a href="#top">Lên đầu trang ↑</a></span></div></div></footer>
 <script src="/assets/site.js"></script>
 ${(p.scripts ?? []).map((s) => `<script src="${s}"></script>`).join('\n')}
 </body>

@@ -171,7 +171,7 @@ const footer = (b: PublicCmsBlock) => {
   )
   return `<footer><div class="wrap"><div class="fg">
   <div><b>${esc(text(a?.name))}</b><p>${lines(text(a?.text))}</p></div>${cols.join('')}
-</div>${end ? `<div class="cp"><span>${esc(text(end.copyright))}</span><a href="#top">${esc(text(end.backToTop))}</a></div>` : ''}</div></footer>`
+</div><div class="cp"><span>${esc(text(end?.copyright))}</span><span class="end"><a class="login" href="/admin">Đăng nhập</a>${end ? `<a href="#top">${esc(text(end.backToTop))}</a>` : ''}</span></div></div></footer>`
 }
 
 const SECTIONS: Record<string, (b: PublicCmsBlock, no: number) => string> = { about, timeline, music, poetry, community, news, gallery }
