@@ -41,7 +41,7 @@ Repo có sẵn `Dockerfile`: một container chạy cả website, API và trang 
    | `SITE_URL` | địa chỉ website, ví dụ `https://letuminh.vn` |
 
    Tạo chuỗi ngẫu nhiên trên Mac: `openssl rand -hex 24`.
-4. **Ổ lưu trữ bền** (volume) gắn vào `/app/data`. Ảnh tải lên nằm ở `/app/data/media`; thiếu volume thì mỗi lần triển khai lại sẽ mất ảnh.
+4. Sau lần triển khai đầu: **Cài đặt → Thư mục lưu trữ riêng** → thêm `/app/data` (nơi lưu ảnh tải lên), rồi triển khai lại. Thiếu bước này thì mỗi lần triển khai lại sẽ mất ảnh.
 5. Bấm triển khai. Lần chạy đầu tự tạo bảng trong CSDL; trang chủ báo "Trang đang được cập nhật" cho tới khi nạp dữ liệu.
 6. **Chuyển dữ liệu từ máy sang**: ở máy, chạy `start.sh`, vào http://localhost:5176/admin → Tổng quan → **Tải bản sao lưu**. Trên Vibe Host, vào `https://<địa chỉ website>/admin` → Tổng quan → **Khôi phục từ file…**, chọn file vừa tải. Việc này thay toàn bộ nội dung trên website bằng nội dung trong file.
 

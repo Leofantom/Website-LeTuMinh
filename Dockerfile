@@ -17,9 +17,9 @@ ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
     STORAGE=disk \
-    MEDIA_DIR=/app/data/media
-RUN mkdir -p /app/data/media
-VOLUME ["/app/data"]
+    MEDIA_DIR=/app/data
+# Uploaded images. Mount the host's persistent storage here (Vibe Host: Cài đặt → Thư mục lưu trữ riêng).
+RUN mkdir -p /app/data
 EXPOSE 3000
 
 CMD ["sh", "docker-entrypoint.sh"]
