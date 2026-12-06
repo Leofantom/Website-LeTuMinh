@@ -15,3 +15,5 @@ overrides:
   gl: '-'
   cross-spawn: ^7.1.2
   esbuild: ^0.28.2
+  glob@13: ^14.0.7
+  minimatch@10: ^11.0.10
