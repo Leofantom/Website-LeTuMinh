@@ -1,11 +1,14 @@
 import { CmsModule, type CmsStorageAdapter } from '@mini-cms/core'
-import { MemoryCacheAdapter } from '@mini-cms/core/cache/memory'
 import { SharpImageProcessor } from '@mini-cms/core/image/sharp'
 import { S3StorageAdapter } from '@mini-cms/core/storage/s3'
 import { Module } from '@nestjs/common'
 import { AuthController } from './auth/auth.controller'
 import { SessionAuthAdapter } from './auth/session'
+import { siteCache } from './cache'
+import { BackupController } from './backup/backup.controller'
+import { BackupService } from './backup/backup.service'
 import { MEDIA_DIR, requireEnv } from './env'
+import { HealthController } from './health.controller'
 import { PrismaModule, PrismaService } from './prisma'
 import { registry } from './registry'
 import { LibraryAdminController } from './library/library-admin.controller'
@@ -36,7 +39,7 @@ const createStorage = (): CmsStorageAdapter => {
       prisma: { useExisting: PrismaService },
       auth: { useValue: new SessionAuthAdapter() },
       storage: { useFactory: createStorage },
-      cache: { useValue: new MemoryCacheAdapter() },
+      cache: { useValue: siteCache },
       imageProcessor: { useValue: new SharpImageProcessor() },
       useFactory: () => ({
         locales: ['vi'],
@@ -47,7 +50,7 @@ const createStorage = (): CmsStorageAdapter => {
       }),
     }),
   ],
-  controllers: [AuthController, MediaController, SiteController, LibraryController, LibraryAdminController],
-  providers: [LibraryService],
+  controllers: [AuthController, MediaController, SiteController, LibraryController, LibraryAdminController, BackupController, HealthController],
+  providers: [LibraryService, BackupService],
 })
 export class AppModule {}

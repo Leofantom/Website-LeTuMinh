@@ -39,4 +39,8 @@ export class MemoryCacheAdapter implements CmsCacheAdapter {
   async del(keys: string[]): Promise<void> {
     for (const key of keys) this.store.delete(key)
   }
+
+  clear(): void {
+    this.store.clear()
+  }
 }

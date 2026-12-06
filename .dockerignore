@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/generated
+**/.env
+**/.env.*
+.git
+.data
+.claude
+release
+coverage
+supabase
+letuminh-data.tar.gz*
+*.log

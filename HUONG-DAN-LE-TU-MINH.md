@@ -20,3 +20,29 @@
 Database: đặt `DATABASE_URL` là connection string (direct hoặc session pooler) của Supabase, rồi chạy `db:migrate` và `db:seed`. Migration bật RLS để API công khai của Supabase không đọc/ghi được các bảng CMS.
 Ảnh: tạo bucket public, đặt `STORAGE=s3` và các biến `S3_*`. Nội dung đã sửa ở máy và ảnh trong `.data/media` cần chép sang riêng.
 Đăng nhập quản trị không phụ thuộc Supabase Auth.
+
+## Đưa lên Vibe Host (Mắt Bão)
+
+Repo có sẵn `Dockerfile`: một container chạy cả website, API và trang quản trị (`/admin`) ở cổng 3000.
+
+1. **Cơ sở dữ liệu**: tạo PostgreSQL trên Vibe Host, lấy chuỗi kết nối nội bộ dạng `postgresql://user:matkhau@host:5432/tencsdl`.
+2. **Triển khai website** → nguồn **Git URL**:
+   - Địa chỉ kho mã: `https://github.com/Leofantom/Website-LeTuMinh`, nhánh `master`.
+   - Kiểu build: Dockerfile. Cổng: `3000`. Kiểm tra sức khoẻ (nếu có ô này): `/api/health`.
+3. **Biến môi trường**:
+
+   | Biến | Giá trị |
+   |---|---|
+   | `DATABASE_URL` | chuỗi kết nối ở bước 1 |
+   | `ADMIN_EMAIL` | tên đăng nhập quản trị |
+   | `ADMIN_PASSWORD` | mật khẩu quản trị, từ 12 ký tự |
+   | `SESSION_SECRET` | chuỗi ngẫu nhiên từ 32 ký tự |
+   | `CMS_PREVIEW_SECRET` | chuỗi ngẫu nhiên khác, từ 32 ký tự |
+   | `SITE_URL` | địa chỉ website, ví dụ `https://letuminh.vn` |
+
+   Tạo chuỗi ngẫu nhiên trên Mac: `openssl rand -hex 24`.
+4. **Ổ lưu trữ bền** (volume) gắn vào `/app/data`. Ảnh tải lên nằm ở `/app/data/media`; thiếu volume thì mỗi lần triển khai lại sẽ mất ảnh.
+5. Bấm triển khai. Lần chạy đầu tự tạo bảng trong CSDL; trang chủ báo "Trang đang được cập nhật" cho tới khi nạp dữ liệu.
+6. **Chuyển dữ liệu từ máy sang**: ở máy, chạy `start.sh`, vào http://localhost:5176/admin → Tổng quan → **Tải bản sao lưu**. Trên Vibe Host, vào `https://<địa chỉ website>/admin` → Tổng quan → **Khôi phục từ file…**, chọn file vừa tải. Việc này thay toàn bộ nội dung trên website bằng nội dung trong file.
+
+Sau này chỉ cần push lên `master` rồi triển khai lại; dữ liệu nằm trong CSDL và volume nên không mất.

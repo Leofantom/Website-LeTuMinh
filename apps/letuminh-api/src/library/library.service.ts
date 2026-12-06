@@ -67,6 +67,11 @@ export class LibraryService {
     this.cache = null
   }
 
+  /** After the whole database was replaced (restore from a backup). */
+  clearCache() {
+    this.changed()
+  }
+
   // ------------------------------------------------------------ sections
 
   async section(kind: Kind) {

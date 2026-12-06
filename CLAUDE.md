@@ -6,6 +6,7 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 
 - macOS: `./setup.sh` (lần đầu), `./start.sh` (mỗi lần). Windows: `setup.cmd`, `start.cmd`.
 - Admin http://localhost:5176/admin, website + API http://localhost:3100.
+- `.claude/launch.json` chỉ chạy API và admin, không bật CSDL: chạy trước `LC_ALL=en_US.UTF-8 node scripts/local-db.mjs start` (thiếu `LC_ALL` thì PostgreSQL Homebrew không khởi động).
 - Cần Node ≥ 22.13. PostgreSQL 17 chạy riêng cho dự án ở 127.0.0.1:54329, dữ liệu ở `.data/postgres` (`scripts/local-db.mjs`; trên Mac dùng `initdb`/`pg_ctl` của Homebrew `postgresql@17`).
 - Dữ liệu thư viện gốc (Thơ, Bài viết, Nhạc) không nằm trong git: `.data/library-mock`, `.data/drive-src/omr2`, `.data/drive-src/omr3`. Nạp vào CSDL: `pnpm run db:import-library` trong `apps/letuminh-api` (`--force` xoá thư viện rồi nạp lại). Cache trang công khai nằm trong tiến trình API: nạp xong phải khởi động lại API.
 - Tài khoản admin lấy từ `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `apps/letuminh-api/.env` (người dùng tự đặt). Không đọc, không in, không commit `.env`.
@@ -34,6 +35,6 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn.
 
 ## Việc đang dở
 
-- Triển khai lên Vibe Host (Mắt Bão). Người dùng đã tạo CSDL PostgreSQL 16 trên đó (chỉ có host nội bộ, không có cổng ngoài), nên migrate và nạp dữ liệu phải chạy từ bên trong website đã triển khai. Ảnh chụp thông tin CSDL đã lộ mật khẩu: nhắc người dùng đổi mật khẩu CSDL và mật khẩu admin trước khi chạy thật. Thư mục ảnh tải lên (`MEDIA_DIR`) phải là thư mục dữ liệu bền trên Vibe Host.
+- Triển khai lên Vibe Host (Mắt Bão): `Dockerfile` + `docker-entrypoint.sh` ở gốc (migrate rồi chạy API; API phục vụ admin đã build ở `/admin`, TinyMCE ở `/tinymce`), hướng dẫn trong `HUONG-DAN-LE-TU-MINH.md`. Dữ liệu chuyển bằng Sao lưu/Khôi phục trong admin (`src/backup`), không đưa dữ liệu vào repo (repo công khai). Chưa triển khai thật: nhắc người dùng đổi mật khẩu CSDL đã lộ trong ảnh chụp và dùng mật khẩu admin mới.
 - Mỗi lần nạp thư viện với `--force` để lại ảnh `lib-*.webp` cũ trong thư mục media; có thể dọn.
 - `supabase/` ở gốc là mã nguồn Supabase tải về, không thuộc dự án, không commit.

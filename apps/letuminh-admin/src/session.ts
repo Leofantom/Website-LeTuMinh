@@ -2,7 +2,8 @@ import { ref } from 'vue'
 
 /** null = not checked yet */
 export const authenticated = ref<boolean | null>(null)
-export const SITE_URL: string = import.meta.env.VITE_SITE_URL ?? `${location.protocol}//${location.hostname}:3100`
+export const SITE_URL: string =
+  import.meta.env.VITE_SITE_URL ?? (import.meta.env.DEV ? `${location.protocol}//${location.hostname}:3100` : location.origin)
 
 export const checkSession = async () => {
   const res = await fetch('/api/auth/me')

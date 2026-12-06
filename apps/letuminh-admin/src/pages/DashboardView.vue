@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import BackupCard from '../components/BackupCard.vue'
 import { errorText, KIND, library, showTime, type EntrySummary, type Kind } from '../library/api'
 import { SITE_URL } from '../session'
 
@@ -83,5 +84,7 @@ onMounted(async () => {
         </tbody>
       </table>
     </div>
+
+    <BackupCard />
   </section>
 </template>
