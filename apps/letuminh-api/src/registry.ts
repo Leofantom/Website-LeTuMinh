@@ -13,7 +13,7 @@ const LABELS: Record<string, string> = {
   imageFocus: 'Tâm ảnh: ngang % dọc %, ví dụ 50% 40%', label: 'Nhãn nhỏ phía trên', text: 'Nội dung', year: 'Năm',
   note: 'Ghi chú bên cạnh (khi không có ảnh)', linkLabel: 'Chữ trên liên kết', href: 'Đường dẫn (URL hoặc #mục)',
   links: 'Liên kết', 'links.*.label': 'Chữ hiển thị', 'links.*.href': 'Đường dẫn', name: 'Tên',
-  quote: 'Câu trích (phần đầu)', highlight: 'Phần chữ vàng nhấn mạnh', caption: 'Chú thích dưới câu trích',
+  role: 'Chức danh (dòng nhỏ phía trên tên)', quote: 'Câu trích (phần đầu)', highlight: 'Phần chữ vàng nhấn mạnh', caption: 'Chú thích dưới câu trích',
   buttonLabel: 'Chữ trên nút', buttonHref: 'Đường dẫn của nút', eyebrow: 'Tên mục', aside: 'Chữ nhỏ bên phải',
   kind: 'Thể loại', collectionLabel: 'Tên tuyển tập', countUnit: 'Đơn vị đếm', body: 'Nội dung', date: 'Thời gian',
   images: 'Ảnh', 'images.*.imageKey': 'Ảnh', 'images.*.imageAlt': 'Mô tả ảnh', footerText: 'Chữ ở chân thẻ', copyright: 'Bản quyền',
@@ -45,7 +45,7 @@ export const registry = defineCmsRegistry({
     content('nav_link', 'Mục menu', (t) => z.object({ label: t.flexible(60), href: safeHref() }), { fieldLabels: { label: 'Chữ hiển thị' } }),
     content('hero', 'Nội dung đầu trang', (t) =>
       z.object({
-        name: t.flexible(60), quote: t.flexible(120), highlight: t.optional(60), caption: t.optional(80), description: t.flexible(),
+        role: t.optional(80), name: t.flexible(60), quote: t.flexible(120), highlight: t.optional(60), caption: t.optional(80), description: t.flexible(),
         buttonLabel: t.flexible(80), buttonHref: safeHref(), imageKey: media(), imageAlt: t.optional(160),
       }), IMAGE),
     content('portrait', 'Ảnh chân dung', (t) => z.object({ imageKey: media(), imageAlt: t.optional(160) }), IMAGE),

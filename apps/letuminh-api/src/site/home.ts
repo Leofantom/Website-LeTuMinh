@@ -33,7 +33,7 @@ const hero = (b: PublicCmsBlock, nav?: PublicCmsBlock) => {
 <header class="hero" id="top">
   ${d.imageUrl ? img(d, ' class="bg" fetchpriority="high"') : ''}
   <div class="txt">
-    <h1><span>${esc(text(d.name))}</span></h1>
+    ${text(d.role) ? `<p class="role">${esc(text(d.role))}</p>` : ''}<h1><span>${esc(text(d.name))}</span></h1>
     <div class="q"><em>“${esc(text(d.quote))}${highlight ? ` <u>${esc(highlight)}</u>` : ''}”</em>${text(d.caption) ? `<small>${esc(text(d.caption))}</small>` : ''}</div>
     <div class="cta"><p class="desc">${lines(text(d.description))}</p>
     ${btn(d)}

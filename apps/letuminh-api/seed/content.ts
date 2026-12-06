@@ -36,7 +36,7 @@ export const BLOCKS: SeedBlock[] = [
     nav('Thơ', '/tho'), nav('Bài viết', '/bai-viet'), nav('Nhạc', '/nhac'),
   ] },
   { key: 'dau-trang', type: 'home_hero', label: 'Đầu trang', contents: [
-    ['hero', { name: v('Lê Tự Minh'), quote: v('Nghệ thuật là chỗ dựa cho'), highlight: v('tâm hồn'), caption: v('Quan niệm nghệ thuật'), description: PAGE.metaDescription, ...button('Khám phá hành trình', '#cuocdoi'), ...image('hero', 'Lê Tự Minh') }],
+    ['hero', { role: v('Tiến sĩ, Nhạc sĩ, Doanh nhân'), name: v('Lê Tự Minh'), quote: v('Nghệ thuật là chỗ dựa cho'), highlight: v('tâm hồn'), description: PAGE.metaDescription, ...button('Khám phá hành trình', '#cuocdoi'), ...image('hero', 'Lê Tự Minh') }],
   ] },
   { key: 'chan-dung', type: 'about', label: 'Chân dung', contents: [
     head('Chân dung', 'Một cuộc đời,\nnhiều đam mê'),

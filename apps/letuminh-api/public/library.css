@@ -210,3 +210,7 @@ html:not(.book-on) .turn{display:none}
   .player{grid-template-columns:auto auto 1fr;padding:10px 12px;gap:10px}.track .tm{gap:10px}.track .tm span{white-space:nowrap}.track #status{overflow:hidden;text-overflow:ellipsis;min-width:0}.tempo{grid-column:1/-1}.tempo input{flex:1}
   .score{padding:8px 0}
 }
+/* Photos are shown whole (a fixed frame cut off heads and feet). */
+.ph:not(.none){aspect-ratio:auto}.ph:not(.none) img{position:static;display:block;height:auto}
+.agrid{align-items:start}
+.acover img{max-height:none;object-fit:contain}
