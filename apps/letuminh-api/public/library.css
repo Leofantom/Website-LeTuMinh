@@ -196,7 +196,7 @@ html:not(.book-on) .turn{display:none}
   .lhero.split .wrap{grid-template-columns:1fr;gap:20px}
 }
 @media(max-width:720px){
-  .burger{display:flex}.top .links{position:fixed;top:56px;left:0;right:0;flex-direction:column;gap:0;background:var(--cream);border-bottom:1px solid #11223a1c;padding:6px 22px 14px;transform:translateY(-10px);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
+  .burger{display:flex}.top .links{position:fixed;top:56px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--cream);border-bottom:1px solid #11223a1c;padding:6px 22px 14px;transform:translateY(-10px);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
   .top .links a{padding:12px 0;border-bottom:1px solid #11223a12;font-size:17px}.top .links a[aria-current]:after{display:none}
   #menu:checked~.links{opacity:1;transform:none;pointer-events:auto}
   #menu:checked~.burger i:first-child{transform:translateY(4px) rotate(45deg)}#menu:checked~.burger i:last-child{transform:translateY(-4px) rotate(-45deg)}

@@ -13,7 +13,13 @@ const img = (d: Data, attrs = '') => `<img${attrs} src="${esc(d.imageUrl)}" alt=
 const pad = (n: number) => String(n).padStart(2, '0')
 const btn = (d: Data | undefined, cls = 'btn', style = '') =>
   d ? `<a class="${cls}"${style} ${linkAttrs(d.buttonHref)}>${esc(text(d.buttonLabel))} <span>→</span></a>` : ''
-const lnk = (d: Data) => (text(d.linkLabel) ? `<a class="lnk" ${linkAttrs(d.href)}>${esc(text(d.linkLabel))}</a>` : '')
+const lnk = (d: Data) => (text(d.linkLabel) && !dead(d.href) ? `<a class="lnk" ${linkAttrs(d.href)}>${esc(text(d.linkLabel))}</a>` : '')
+type Links = (kind: 'poem' | 'article', title: string) => string | undefined
+let findLink: Links = () => undefined
+const dead = (href: unknown) => !href || href === '#'
+/** The CMS link, or the library page with the same title, or the section's index page. */
+const target = (href: unknown, kind: 'poem' | 'article', title: string) =>
+  dead(href) ? (findLink(kind, title) ?? findLink(kind === 'poem' ? 'article' : 'poem', title) ?? (kind === 'poem' ? '/tho' : '/bai-viet')) : href
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 const eyebrow = (h: Data | undefined, no: number) => `<div class="eyebrow rv"><i></i>${pad(no)}<span>${esc(text(h?.eyebrow))}</span></div>`
@@ -23,9 +29,9 @@ const hero = (b: PublicCmsBlock, nav?: PublicCmsBlock) => {
   const d = one(b, 'hero') ?? {}
   const highlight = text(d.highlight)
   const links = nav ? all(nav, 'nav_link').map((l) => `<a ${linkAttrs(l.href)}>${esc(text(l.label))}</a>`).join('') : ''
-  return `<header class="hero" id="top">
+  return `${nav ? `<nav class="snav"><b>${esc(text(d.name))}</b><input type="checkbox" id="menu" hidden><label for="menu" class="burger" aria-label="Mở menu"><i></i><i></i></label><div>${links}</div></nav>` : ''}
+<header class="hero" id="top">
   ${d.imageUrl ? img(d, ' class="bg" fetchpriority="high"') : ''}
-  ${nav ? `<nav><b>${esc(text(d.name))}</b><div>${links}</div></nav>` : ''}
   <div class="txt">
     <h1><span>${esc(text(d.name))}</span></h1>
     <div class="q"><em>“${esc(text(d.quote))}${highlight ? ` <u>${esc(highlight)}</u>` : ''}”</em>${text(d.caption) ? `<small>${esc(text(d.caption))}</small>` : ''}</div>
@@ -100,13 +106,13 @@ const poetry = (b: PublicCmsBlock, no: number) => {
   const poems = all(b, 'poem')
   const f = one(b, 'featured_poem')
   const rows = poems
-    .map((p, i) => `<a ${linkAttrs(p.href)}><i>${ROMAN[i] ?? i + 1}.</i><div><b>${esc(text(p.title))}</b><span>${esc(text(p.kind))}</span></div></a>`)
+    .map((p, i) => `<a ${linkAttrs(target(p.href, 'poem', text(p.title)))}><i>${ROMAN[i] ?? i + 1}.</i><div><b>${esc(text(p.title))}</b><span>${esc(text(p.kind))}</span></div></a>`)
     .join('')
   return `<section id="thoca"><div class="wrap poem">
   <div>${eyebrow(h, no)}${h2(h)}
   <p class="intro rv" style="--d:.2s">${lines(text(h?.description))}</p>
   <div class="list rv" style="--d:.3s;display:flex;flex-direction:column"><div class="lh"><span>${esc(text(one(b, 'poem_settings')?.label))}</span><span>${pad(poems.length)}</span></div>${rows}</div></div>
-  ${f ? `<div class="pcard mask">${img(f)}<div class="pc"><small>${esc(text(f.label))}</small><h3>${lines(text(f.title))}</h3><p>${lines(text(f.text))}</p><div class="ft"><span>${esc(text(f.footerText))}</span>${btn(f)}</div></div></div>` : ''}
+  ${f ? `<div class="pcard mask">${img(f)}<div class="pc"><small>${esc(text(f.label))}</small><h3>${lines(text(f.title))}</h3><p>${lines(text(f.text))}</p><div class="ft"><span>${esc(text(f.footerText))}</span>${btn({ ...f, buttonHref: target(f.buttonHref, 'poem', text(f.title)) })}</div></div></div>` : ''}
 </div></section>`
 }
 
@@ -123,7 +129,7 @@ const community = (b: PublicCmsBlock, no: number) => {
   ${eyebrow(h, no)}<div class="ttl">${h2(h)}<p class="sub rv" style="--d:.2s">${lines(text(h?.description))}</p></div>
   <div class="g">
     ${big ? `<div class="big rv"><small>${esc(text(big.label))}</small><h3>${lines(text(big.title))}</h3><p>${lines(text(big.text))}</p></div>` : ''}
-    ${ev ? `<div class="ev rv" style="--d:.15s"><small>${esc(text(ev.label))}</small><h3>${lines(text(ev.title))}</h3>${text(ev.body)}${list(ev.links).map((l) => `<a class="lnk" ${linkAttrs(l.href)}>${esc(text(l.label))}</a>`).join('')}</div>` : ''}
+    ${ev ? `<div class="ev rv" style="--d:.15s"><small>${esc(text(ev.label))}</small><h3>${lines(text(ev.title))}</h3>${text(ev.body)}${list(ev.links).filter((l) => !dead(l.href)).map((l) => `<a class="lnk" ${linkAttrs(l.href)}>${esc(text(l.label))}</a>`).join('')}</div>` : ''}
     ${main ? card(main, 0) : ''}
     ${rest.length ? `<div class="stack">${rest.map((c, i) => card(c, (i + 1) / 10)).join('')}</div>` : ''}
   </div>
@@ -134,7 +140,7 @@ const news = (b: PublicCmsBlock, no: number) => {
   const h = one(b, 'section_head')
   const items = all(b, 'news_item').map((n, i) => {
     const d = (i % 3) * 0.15
-    return `<article class="rv" style="--d:${d}s"><small>${esc(text(n.label))}</small><h3>${esc(text(n.title))}</h3><div class="mask" style="--d:${d}s">${img(n)}</div><p>${lines(text(n.text))}</p>${lnk(n)}</article>`
+    return `<article class="rv" style="--d:${d}s"><small>${esc(text(n.label))}</small><h3>${esc(text(n.title))}</h3><div class="mask" style="--d:${d}s">${img(n)}</div><p>${lines(text(n.text))}</p>${lnk({ ...n, href: target(n.href, 'article', text(n.title)) })}</article>`
   })
   return `<section id="tintuc" class="stories"><div class="wrap">
   ${eyebrow(h, no)}${h2(h)}
@@ -161,7 +167,7 @@ const footer = (b: PublicCmsBlock) => {
   const a = one(b, 'footer_about')
   const end = one(b, 'footer_bottom')
   const cols = all(b, 'footer_column').map(
-    (c) => `<div><small>${esc(text(c.label))}</small>${list(c.links).map((l) => `<a ${linkAttrs(l.href)}>${esc(text(l.label))}</a>`).join('')}</div>`,
+    (c) => `<div><small>${esc(text(c.label))}</small>${list(c.links).filter((l) => !dead(l.href)).map((l) => `<a ${linkAttrs(l.href)}>${esc(text(l.label))}</a>`).join('')}</div>`,
   )
   return `<footer><div class="wrap"><div class="fg">
   <div><b>${esc(text(a?.name))}</b><p>${lines(text(a?.text))}</p></div>${cols.join('')}
@@ -171,7 +177,8 @@ const footer = (b: PublicCmsBlock) => {
 const SECTIONS: Record<string, (b: PublicCmsBlock, no: number) => string> = { about, timeline, music, poetry, community, news, gallery }
 
 /** Renders the home page. Sections follow the block order in the CMS and are numbered automatically. */
-export const renderHome = (page: PublicCmsPage, options: { siteUrl: string; preview?: boolean }): string => {
+export const renderHome = (page: PublicCmsPage, options: { siteUrl: string; preview?: boolean; links?: Links }): string => {
+  findLink = options.links ?? (() => undefined)
   const nav = page.blocks.find((b) => b.blockType === 'site_nav')
   const seen = new Set<string>()
   let no = 0

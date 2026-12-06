@@ -26,5 +26,8 @@ function sc(){if(!tl)return;const r=tl.getBoundingClientRect(),h=innerHeight;tl.
 addEventListener('scroll',sc,{passive:true});sc();
 const txt=document.querySelector('.hero .txt'),hero=document.querySelector('.hero');
 function fx(){if(!hero)return;const p=Math.min(1,Math.max(0,scrollY/hero.offsetHeight*1.5));txt.style.setProperty('--hy',(p*60).toFixed(1)+'px');txt.style.setProperty('--ho',(1-p).toFixed(3));}
-addEventListener('scroll',fx,{passive:true});fx();window.__ok=1;
+addEventListener('scroll',fx,{passive:true});fx();
+// phone menu: close after choosing a link
+const menu=document.getElementById('menu');if(menu)document.querySelectorAll('.snav div a').forEach(a=>a.addEventListener('click',()=>{menu.checked=false}));
+window.__ok=1;
 })()
