@@ -207,6 +207,6 @@ html:not(.book-on) .turn{display:none}
   .turn button{max-width:none}.turn button span{display:none}
   .pn{grid-template-columns:1fr}.pn .nx{text-align:left}
   .song{grid-template-columns:26px 1fr 16px;gap:10px}.song .cr{display:none}
-  .player{grid-template-columns:auto auto 1fr;padding:10px 12px;gap:10px}.tempo{grid-column:1/-1}.tempo input{flex:1}
+  .player{grid-template-columns:auto auto 1fr;padding:10px 12px;gap:10px}.track .tm{gap:10px}.track .tm span{white-space:nowrap}.track #status{overflow:hidden;text-overflow:ellipsis;min-width:0}.tempo{grid-column:1/-1}.tempo input{flex:1}
   .score{padding:8px 0}
 }

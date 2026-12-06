@@ -183,7 +183,7 @@
       osmd.cursor.show()
       rewind()
       playBtn.disabled = stopBtn.disabled = false
-      statusEl.textContent = 'Sẵn sàng — bấm ▶ hoặc phím cách'
+      statusEl.textContent = matchMedia('(pointer: coarse)').matches ? 'Sẵn sàng — bấm ▶' : 'Sẵn sàng — bấm ▶ hoặc phím cách'
     })
     .catch((e) => {
       console.error(e)
