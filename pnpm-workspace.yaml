@@ -9,4 +9,9 @@ allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
   vue-demi: false
-  gl: false
+
+overrides:
+  # Optional native renderer of opensheetmusicdisplay; the site only serves its browser build.
+  gl: '-'
+  cross-spawn: ^7.1.2
+  esbuild: ^0.28.2
