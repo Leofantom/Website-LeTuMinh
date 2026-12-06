@@ -74,7 +74,7 @@ describe('website Lê Tự Minh', () => {
   it('serves an unpublished page only through a preview token', async () => {
     const { id } = await detail()
     await admin('post', `/pages/${id}/unpublish`).expect(200)
-    await http().get('/').expect(404)
+    expect((await http().get('/').expect(200)).text).toContain('Trang đang được cập nhật')
     const { token } = (await admin('post', `/pages/${id}/preview-token`).expect(200)).body.data
     const res = await http().get('/').query({ preview: token }).expect(200)
     expect(res.text).toContain('cms-preview')

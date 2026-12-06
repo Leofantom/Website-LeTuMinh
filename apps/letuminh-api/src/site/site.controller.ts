@@ -23,7 +23,9 @@ export class SiteController {
       res.type('html').send(renderHome(page, { siteUrl, preview }))
     } catch (error) {
       if (!(error instanceof HttpException)) throw error
-      res.status(error.getStatus()).type('html').send(message(preview ? 'Liên kết xem trước đã hết hạn' : 'Trang đang được cập nhật'))
+      // A site without a published home page (fresh database) is still up: hosts health-check "/".
+      if (!preview) return void res.type('html').send(message('Trang đang được cập nhật'))
+      res.status(error.getStatus()).type('html').send(message('Liên kết xem trước đã hết hạn'))
     }
   }
 }
